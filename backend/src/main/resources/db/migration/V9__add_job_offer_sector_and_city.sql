@@ -1,0 +1,3 @@
+ALTER TABLE job_offer
+    ADD COLUMN secteur VARCHAR(100),
+    ADD COLUMN ville VARCHAR(100);
