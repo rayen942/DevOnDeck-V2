@@ -1,5 +1,7 @@
-package com.devondeck.api.developer;
+package com.devondeck.api.developer.controller;
 
+import com.devondeck.api.developer.dto.BioRequest;
+import com.devondeck.api.developer.service.BioService;
 import com.devondeck.api.security.JwtPrincipal;
 import jakarta.validation.Valid;
 import java.util.Map;
@@ -14,11 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/profiles/{id}/bio")
-public class ProfileBioController {
+// [US-10 | T2] API de lecture et de mise à jour de la biographie
+public class BioController {
 
-    private final ProfileBioService bioService;
+    private final BioService bioService;
 
-    public ProfileBioController(ProfileBioService bioService) {
+    public BioController(BioService bioService) {
         this.bioService = bioService;
     }
 

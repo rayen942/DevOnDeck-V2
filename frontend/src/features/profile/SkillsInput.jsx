@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2, Code2, Plus, Trash2, X } from 'lucide-react'
 import Card from '../../shared/components/ui/Card.jsx';
 import Input from '../../shared/components/ui/Input.jsx';
 import Button from '../../shared/components/ui/Button.jsx';
-import { addSkill, getSkills, removeSkill } from '../../services/profileDetailsService.js';
+import { addSkill, getSkills, removeSkill } from './profileApi.js';
 
 const SKILL_TYPES = [
   { value: 'FRAMEWORK', label: 'Framework' },
@@ -19,14 +19,15 @@ const TYPE_LABEL_STYLES = {
 
 const UNDO_DELAY = 4000;
 
-export default function SkillsCard({ profileId }) {
+// [US-09 | T3] Composant d'ajout et de suppression de tags techniques
+export default function SkillsInput({ profileId }) {
   const [skills, setSkills] = useState([]);
   const [form, setForm] = useState({ name: '', type: 'FRAMEWORK' });
   const [nameError, setNameError] = useState('');
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [notification, setNotification] = useState(null);
-  const [pendingRemove, setPendingRemove] = useState(null); // { skill, timeoutId }
+  const [pendingRemove, setPendingRemove] = useState(null);
   const undoRef = useRef(null);
 
   const notify = (type, text) => {
@@ -78,7 +79,7 @@ export default function SkillsCard({ profileId }) {
   };
 
   const handleRemoveRequest = (skill) => {
-    // Annule un précédent pendingRemove si présent
+    // [US-09 | T3] Termine la suppression précédente avant d'en planifier une autre
     if (undoRef.current) {
       clearTimeout(undoRef.current.timeoutId);
       executeRemove(undoRef.current.skill);
@@ -111,7 +112,7 @@ export default function SkillsCard({ profileId }) {
 
   return (
     <Card className="p-6">
-      {/* En-tête */}
+      {/* [US-09 | T3] En-tête du formulaire */}
       <div className="flex items-center gap-2 border-b border-line pb-4">
         <Code2 className="h-4 w-4 text-brand" aria-hidden="true" />
         <div>
@@ -120,7 +121,7 @@ export default function SkillsCard({ profileId }) {
         </div>
       </div>
 
-      {/* Notification */}
+      {/* [US-09 | T4] Affichage des réponses et erreurs API */}
       {notification && (
         <div
           role={notification.type === 'error' ? 'alert' : 'status'}
@@ -137,7 +138,7 @@ export default function SkillsCard({ profileId }) {
         </div>
       )}
 
-      {/* Annulation de suppression */}
+      {/* [US-09 | T3] Confirmation réversible de suppression */}
       {pendingRemove && (
         <div
           role="status"
@@ -157,7 +158,7 @@ export default function SkillsCard({ profileId }) {
         </div>
       )}
 
-      {/* Squelette */}
+      {/* [US-09 | T4] État de chargement */}
       {loading && (
         <div className="mt-4 space-y-2" aria-busy="true">
           <div className="h-10 w-full animate-pulse rounded-lg bg-line" />
@@ -171,7 +172,7 @@ export default function SkillsCard({ profileId }) {
 
       {!loading && (
         <>
-          {/* Pastilles des compétences */}
+          {/* [US-09 | T3] Tags des compétences existantes */}
           {skills.length === 0 && !pendingRemove && (
             <p className="mt-4 flex items-center gap-2 text-sm text-muted italic">
               <Code2 className="h-4 w-4" aria-hidden="true" />
@@ -205,7 +206,7 @@ export default function SkillsCard({ profileId }) {
             </ul>
           )}
 
-          {/* Formulaire d'ajout */}
+          {/* [US-09 | T3] Saisie du nom et du type de compétence */}
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start">
             <div className="flex-1">
               <Input

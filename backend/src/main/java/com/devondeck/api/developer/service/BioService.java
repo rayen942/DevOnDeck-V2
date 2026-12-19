@@ -1,15 +1,20 @@
-package com.devondeck.api.developer;
+package com.devondeck.api.developer.service;
 
+import com.devondeck.api.developer.DeveloperProfile;
+import com.devondeck.api.developer.DeveloperProfileRepository;
+import com.devondeck.api.developer.DeveloperProfileService;
+import com.devondeck.api.developer.InvalidProfileDataException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// [US-10 | T2] Lit et valide la biographie sans réécrire le profil
 @Service
-public class ProfileBioService {
+public class BioService {
 
     private final DeveloperProfileService profileService;
     private final DeveloperProfileRepository profileRepository;
 
-    public ProfileBioService(
+    public BioService(
             DeveloperProfileService profileService,
             DeveloperProfileRepository profileRepository
     ) {

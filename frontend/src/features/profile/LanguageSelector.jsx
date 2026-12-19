@@ -2,22 +2,30 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Languages, Plus, X } from 'lucide-react';
 import Card from '../../shared/components/ui/Card.jsx';
 import Button from '../../shared/components/ui/Button.jsx';
-import { getLanguages, updateLanguages } from '../../services/profileDetailsService.js';
+import { getLanguages, updateLanguages } from './profileApi.js';
 
-const LANGUAGE_LIST = [
+// [US-08 | T4] Langages proposés dans le sélecteur du profil
+const DEVELOPER_LANGUAGE_OPTIONS = [
   'JavaScript', 'TypeScript', 'Python', 'Java', 'C', 'C++', 'C#',
   'PHP', 'Ruby', 'Go', 'Kotlin', 'Swift', 'Rust', 'Dart', 'Scala',
   'R', 'Perl', 'Haskell', 'Lua', 'MATLAB',
 ];
 
 const MAX = 5;
+const LANGUAGE_LEVELS = [
+  { value: 'DEBUTANT', label: 'Débutant' },
+  { value: 'INTERMEDIAIRE', label: 'Intermédiaire' },
+  { value: 'AVANCE', label: 'Avancé' },
+];
 
-export default function LanguagesCard({ profileId }) {
+// [US-08 | T4] Sélectionne jusqu'à cinq langages et leur niveau
+export default function LanguageSelector({ profileId }) {
   const [languages, setLanguages] = useState([]);
   const [selected, setSelected] = useState('');
+  const [selectedLevel, setSelectedLevel] = useState('INTERMEDIAIRE');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [notification, setNotification] = useState(null); // { type: 'success'|'error', text }
+  const [notification, setNotification] = useState(null);
 
   const showNotification = (type, text) => {
     setNotification({ type, text });
@@ -41,16 +49,16 @@ export default function LanguagesCard({ profileId }) {
   const handleAdd = () => {
     if (!selected) return;
     if (languages.length >= MAX) return;
-    if (languages.map(l => l.toLowerCase()).includes(selected.toLowerCase())) {
+    if (languages.some(language => language.name.toLowerCase() === selected.toLowerCase())) {
       showNotification('error', 'Ce langage est déjà dans votre liste.');
       return;
     }
-    setLanguages(prev => [...prev, selected]);
+    setLanguages(prev => [...prev, { name: selected, level: selectedLevel }]);
     setSelected('');
   };
 
-  const handleRemove = (lang) => {
-    setLanguages(prev => prev.filter(l => l !== lang));
+  const handleRemove = (name) => {
+    setLanguages(prev => prev.filter(language => language.name !== name));
   };
 
   const handleSave = async () => {
@@ -66,13 +74,13 @@ export default function LanguagesCard({ profileId }) {
     }
   };
 
-  const availableOptions = LANGUAGE_LIST.filter(
-    l => !languages.map(x => x.toLowerCase()).includes(l.toLowerCase())
+  const availableOptions = DEVELOPER_LANGUAGE_OPTIONS.filter(name =>
+    !languages.some(language => language.name.toLowerCase() === name.toLowerCase())
   );
 
   return (
     <Card className="p-6">
-      {/* En-tête */}
+      {/* [US-08 | T4] En-tête et compteur de sélection */}
       <div className="flex items-center justify-between border-b border-line pb-4">
         <div>
           <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
@@ -89,7 +97,7 @@ export default function LanguagesCard({ profileId }) {
         </span>
       </div>
 
-      {/* Notification */}
+      {/* [US-08 | T5] Affichage des réponses et erreurs API */}
       {notification && (
         <div
           role={notification.type === 'error' ? 'alert' : 'status'}
@@ -106,7 +114,7 @@ export default function LanguagesCard({ profileId }) {
         </div>
       )}
 
-      {/* Squelette de chargement */}
+      {/* [US-08 | T5] État de chargement */}
       {loading && (
         <div className="mt-4 space-y-2" aria-busy="true">
           <div className="h-9 w-full animate-pulse rounded-lg bg-line" />
@@ -119,7 +127,7 @@ export default function LanguagesCard({ profileId }) {
 
       {!loading && (
         <>
-          {/* Pastilles des langages sélectionnés */}
+          {/* [US-08 | T4] Langages et niveaux sélectionnés */}
           {languages.length === 0 && (
             <p className="mt-4 flex items-center gap-2 text-sm text-muted italic">
               <Languages className="h-4 w-4" aria-hidden="true" />
@@ -129,17 +137,20 @@ export default function LanguagesCard({ profileId }) {
 
           {languages.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2" role="list" aria-label="Langages sélectionnés">
-              {languages.map(lang => (
+              {languages.map(({ name, level }) => (
                 <span
-                  key={lang}
+                  key={name}
                   role="listitem"
                   className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand-dark"
                 >
-                  {lang}
+                  {name}
+                  <span className="rounded bg-white/70 px-1.5 py-0.5 text-xs">
+                    {LANGUAGE_LEVELS.find(item => item.value === level)?.label ?? level}
+                  </span>
                   <button
                     type="button"
-                    onClick={() => handleRemove(lang)}
-                    aria-label={`Supprimer ${lang}`}
+                    onClick={() => handleRemove(name)}
+                    aria-label={`Supprimer ${name}`}
                     className="rounded-full p-0.5 hover:bg-brand/20 transition-colors duration-150"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -149,14 +160,14 @@ export default function LanguagesCard({ profileId }) {
             </div>
           )}
 
-          {/* Message max atteint */}
+          {/* [US-08 | T4] Limite de cinq langages */}
           {languages.length >= MAX && (
             <p role="alert" className="mt-2 text-xs font-semibold text-red-600">
               Maximum {MAX} langages atteint.
             </p>
           )}
 
-          {/* Sélecteur + bouton Ajouter */}
+          {/* [US-08 | T4] Sélection du langage et de son niveau */}
           <div className="mt-4 flex items-center gap-2">
             <label htmlFor={`lang-select-${profileId}`} className="sr-only">
               Choisir un langage
@@ -173,6 +184,19 @@ export default function LanguagesCard({ profileId }) {
                 <option key={l} value={l}>{l}</option>
               ))}
             </select>
+            <label htmlFor={`lang-level-${profileId}`} className="sr-only">
+              Niveau du langage
+            </label>
+            <select
+              id={`lang-level-${profileId}`}
+              value={selectedLevel}
+              onChange={event => setSelectedLevel(event.target.value)}
+              className="h-10 rounded-xl border border-line bg-white px-3 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/30"
+            >
+              {LANGUAGE_LEVELS.map(level => (
+                <option key={level.value} value={level.value}>{level.label}</option>
+              ))}
+            </select>
             <Button
               type="button"
               variant="outline"
@@ -185,7 +209,7 @@ export default function LanguagesCard({ profileId }) {
             </Button>
           </div>
 
-          {/* Bouton Enregistrer */}
+          {/* [US-08 | T5] Enregistrement des langages */}
           <div className="mt-5 flex justify-end border-t border-line pt-4">
             <Button
               type="button"
