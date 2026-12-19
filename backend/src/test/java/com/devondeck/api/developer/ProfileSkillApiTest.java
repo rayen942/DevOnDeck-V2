@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.devondeck.api.developer.repository.SkillRepository;
 import com.devondeck.api.security.JwtTokenService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
@@ -31,7 +32,7 @@ class ProfileSkillApiTest {
     private DeveloperProfileRepository profileRepository;
 
     @Autowired
-    private ProfileSkillRepository skillRepository;
+    private SkillRepository skillRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -67,6 +68,18 @@ class ProfileSkillApiTest {
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.name").value("Spring Boot"))
                 .andExpect(jsonPath("$.type").value("FRAMEWORK"));
+    }
+
+    @Test
+    void postSkill_withValidData_returns200() throws Exception {
+        Map<String, Object> body = Map.of("name", "Vite", "type", "FRAMEWORK");
+
+        mockMvc.perform(post("/api/profiles/" + profileId + "/skills")
+                        .header("Authorization", "Bearer " + tokenFor(200L))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Vite"));
     }
 
     @Test

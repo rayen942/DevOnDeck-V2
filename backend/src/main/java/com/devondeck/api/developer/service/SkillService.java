@@ -1,18 +1,26 @@
-package com.devondeck.api.developer;
+package com.devondeck.api.developer.service;
 
+import com.devondeck.api.developer.DeveloperProfile;
+import com.devondeck.api.developer.DeveloperProfileService;
+import com.devondeck.api.developer.InvalidProfileDataException;
+import com.devondeck.api.developer.ProfileNotFoundException;
+import com.devondeck.api.developer.dto.AddSkillRequest;
+import com.devondeck.api.developer.dto.SkillResponse;
+import com.devondeck.api.developer.entity.Skill;
+import com.devondeck.api.developer.repository.SkillRepository;
 import java.util.List;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+// [US-09 | T2] Gère l'ajout et la suppression des compétences du profil
 @Service
-public class ProfileSkillService {
+public class SkillService {
 
-    private final ProfileSkillRepository skillRepository;
+    private final SkillRepository skillRepository;
     private final DeveloperProfileService profileService;
 
-    public ProfileSkillService(
-            ProfileSkillRepository skillRepository,
+    public SkillService(
+            SkillRepository skillRepository,
             DeveloperProfileService profileService
     ) {
         this.skillRepository = skillRepository;
@@ -25,7 +33,7 @@ public class ProfileSkillService {
         return skillRepository.findByProfileId(profileId)
                 .stream()
                 .map(SkillResponse::fromEntity)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Transactional
@@ -40,8 +48,8 @@ public class ProfileSkillService {
             );
         }
 
-        ProfileSkill skill = new ProfileSkill(profile, cleanedName, request.type());
-        ProfileSkill saved = skillRepository.save(skill);
+        Skill skill = new Skill(profile, cleanedName, request.type());
+        Skill saved = skillRepository.save(skill);
         return SkillResponse.fromEntity(saved);
     }
 
@@ -49,12 +57,12 @@ public class ProfileSkillService {
     public void removeSkill(Long profileId, Long skillId, Long developerId) {
         profileService.findOwnedEntityById(profileId, developerId);
 
-        ProfileSkill skill = skillRepository.findById(skillId)
+        Skill skill = skillRepository.findById(skillId)
                 .orElseThrow(() -> new ProfileNotFoundException(
                         "Compétence introuvable pour l'identifiant : " + skillId
                 ));
 
-        // Vérifier que la compétence appartient bien à ce profil
+        // [US-09 | T2] Empêche la suppression d'une compétence d'un autre profil
         if (!skill.getProfile().getId().equals(profileId)) {
             throw new ProfileNotFoundException(
                     "Cette compétence n'appartient pas au profil indiqué."

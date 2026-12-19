@@ -1,5 +1,6 @@
-package com.devondeck.api.developer;
+package com.devondeck.api.developer.entity;
 
+import com.devondeck.api.developer.DeveloperProfile;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,7 +14,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 @Entity
 @Table(name = "profile_skill")
-public class ProfileSkill {
+// [US-09 | T1] Entité Skill : stocke un framework, une librairie ou une compétence
+public class Skill {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,16 +32,16 @@ public class ProfileSkill {
     @Column(nullable = false, length = 30)
     private SkillType type;
 
-    public ProfileSkill(DeveloperProfile profile, String name, SkillType type) {
+    public Skill(DeveloperProfile profile, String name, SkillType type) {
         this.profile = profile;
         this.name = name;
         this.type = type;
     }
 
-    protected ProfileSkill() {
+    protected Skill() {
     }
 
-    public ProfileSkill(Long id, DeveloperProfile profile, String name, SkillType type) {
+    public Skill(Long id, DeveloperProfile profile, String name, SkillType type) {
         this.id = id;
         this.profile = profile;
         this.name = name;

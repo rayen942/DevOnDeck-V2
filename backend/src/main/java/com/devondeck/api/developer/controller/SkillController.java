@@ -1,5 +1,8 @@
-package com.devondeck.api.developer;
+package com.devondeck.api.developer.controller;
 
+import com.devondeck.api.developer.dto.AddSkillRequest;
+import com.devondeck.api.developer.dto.SkillResponse;
+import com.devondeck.api.developer.service.SkillService;
 import com.devondeck.api.security.JwtPrincipal;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -8,18 +11,19 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/profiles/{id}/skills")
-public class ProfileSkillController {
+// [US-09 | T2] API d'ajout, de consultation et de suppression des compétences
+public class SkillController {
 
-    private final ProfileSkillService skillService;
+    private final SkillService skillService;
 
-    public ProfileSkillController(ProfileSkillService skillService) {
+    public SkillController(SkillService skillService) {
         this.skillService = skillService;
     }
 
@@ -28,7 +32,9 @@ public class ProfileSkillController {
         return ResponseEntity.ok(skillService.getSkills(id));
     }
 
-    @PutMapping
+    @org.springframework.web.bind.annotation.RequestMapping(
+            method = {RequestMethod.POST, RequestMethod.PUT}
+    )
     public ResponseEntity<SkillResponse> addSkill(
             @PathVariable Long id,
             @AuthenticationPrincipal JwtPrincipal principal,
