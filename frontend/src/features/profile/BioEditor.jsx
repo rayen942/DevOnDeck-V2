@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, FileText } from 'lucide-react';
 import Card from '../../shared/components/ui/Card.jsx';
 import Button from '../../shared/components/ui/Button.jsx';
-import { getBio, updateBio } from '../../services/profileDetailsService.js';
+import { getBio, updateBio } from './profileApi.js';
 
 const MAX_BIO = 500;
 
-export default function BioCard({ profileId }) {
+// [US-10 | T3] Champ de biographie avec compteur et limite de 500 caractères
+export default function BioEditor({ profileId }) {
   const [bio, setBio] = useState('');
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
@@ -57,7 +58,7 @@ export default function BioCard({ profileId }) {
 
   return (
     <Card className="p-6">
-      {/* En-tête */}
+      {/* [US-10 | T3] En-tête de la biographie */}
       <div className="flex items-center gap-2 border-b border-line pb-4">
         <FileText className="h-4 w-4 text-brand" aria-hidden="true" />
         <div>
@@ -66,7 +67,7 @@ export default function BioCard({ profileId }) {
         </div>
       </div>
 
-      {/* Notification */}
+      {/* [US-10 | T4] Affichage des réponses et erreurs API */}
       {notification && (
         <div
           role={notification.type === 'error' ? 'alert' : 'status'}
@@ -83,7 +84,7 @@ export default function BioCard({ profileId }) {
         </div>
       )}
 
-      {/* Squelette */}
+      {/* [US-10 | T4] État de chargement */}
       {loading && (
         <div className="mt-4 space-y-2" aria-busy="true">
           <div className="h-32 w-full animate-pulse rounded-xl bg-line" />
