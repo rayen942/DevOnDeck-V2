@@ -4,20 +4,21 @@ import { AlertCircle, ArrowLeft, Briefcase, Building, Sparkles } from 'lucide-re
 import Logo from '../../shared/components/layout/Logo.jsx';
 import Card from '../../shared/components/ui/Card.jsx';
 import Input from '../../shared/components/ui/Input.jsx';
-import Button, { buttonClasses } from '../../shared/components/ui/Button.jsx';
-import LogoutButton from '../../features/auth/components/LogoutButton.jsx';
+import Button from '../../shared/components/ui/Button.jsx';
 import { createProfile, setCurrentProfileId } from '../../services/profileService.js';
 import { validateCity, validateTitle } from '../../utils/profileValidators.js';
-import { getAuthSession } from '../../features/auth/api/authSession.js';
 
+// Cet écran permet au développeur de saisir les informations de base de son profil.
 export default function ProfilCreation() {
   const navigate = useNavigate();
+  // Le formulaire conserve les valeurs, les erreurs et les champs déjà vérifiés.
   const [form, setForm] = useState({ title: '', city: '' });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Met à jour le champ saisi et actualise son erreur s'il a déjà été vérifié.
   const handleChange = (field) => (e) => {
     const value = e.target.value;
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -27,6 +28,7 @@ export default function ProfilCreation() {
     }
   };
 
+  // Affiche les erreurs du champ lorsque l'utilisateur le quitte.
   const handleBlur = (field) => () => {
     setTouched((prev) => ({ ...prev, [field]: true }));
     const err = field === 'title' ? validateTitle(form.title) : validateCity(form.city);
@@ -34,8 +36,10 @@ export default function ProfilCreation() {
   };
 
   const titleError = touched.title ? validateTitle(form.title) : errors.title;
+  // Le bouton de création reste désactivé tant que les valeurs ne sont pas valides.
   const isFormValid = form.title.trim().length > 0 && !validateTitle(form.title) && !validateCity(form.city);
 
+  // Vérifie les champs, envoie le profil à l'API puis ouvre la page du profil.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError('');
@@ -49,12 +53,9 @@ export default function ProfilCreation() {
 
     setLoading(true);
     try {
-      const session = getAuthSession();
-      if (!session?.userId) {
-        throw new Error('Votre session développeur est invalide. Reconnectez-vous.');
-      }
+      // DEV_USER_ID = 1 provisoire côté frontend
       const created = await createProfile({
-        userId: session.userId,
+        userId: 1,
         title: form.title.trim(),
         city: form.city.trim() || null,
       });
@@ -78,16 +79,13 @@ export default function ProfilCreation() {
           <Link to="/" aria-label="Accueil DevOnDeck">
             <Logo />
           </Link>
-          <div className="flex items-center gap-2">
-            <Link
-              to="/developpeur/profil"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Retour au profil
-            </Link>
-            <LogoutButton className={buttonClasses('outline', '!px-4 !py-2 !text-sm')} />
-          </div>
+          <Link
+            to="/developpeur/profil"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Retour au profil
+          </Link>
         </div>
       </header>
 
