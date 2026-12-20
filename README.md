@@ -134,3 +134,32 @@ npm run build
 - `backend/src/main/java/com/devondeck/api/` : contrôleurs, services et modèles de l'API.
 - `backend/src/main/resources/db/migration/` : migrations de base de données Flyway.
 - `backend/src/test/` : tests backend.
+
+## Fichiers concernés par les US-01 à US-03
+
+Le code reste organisé par domaine et par fonctionnalité. Cette correspondance permet de retrouver les fichiers de chaque user story sans dupliquer les composants partagés ni déplacer les classes métier.
+
+### US-01 — Inscription développeur
+
+- Frontend : [formulaire](./frontend/src/features/auth/pages/SignupDeveloppeur.jsx) et appels API d'inscription [signupDeveloppeur](./frontend/src/features/auth/api/authService.js).
+- Backend : modèle [Developer](./backend/src/main/java/com/devondeck/api/developer/Developer.java), dépôt [DeveloperRepository](./backend/src/main/java/com/devondeck/api/developer/DeveloperRepository.java), contrôleur et objets de requête/réponse dans `backend/src/main/java/com/devondeck/api/developer/` ; traitement dans [DeveloperService](./backend/src/main/java/com/devondeck/api/developer/DeveloperService.java).
+- PostgreSQL et tests : [migration V1](./backend/src/main/resources/db/migration/V1__create_developers.sql) et [DeveloperRegistrationApiTest](./backend/src/test/java/com/devondeck/api/developer/DeveloperRegistrationApiTest.java) (création, validation, e-mail en doublon et mot de passe haché).
+
+### US-02 — Inscription organisation
+
+- Frontend : [formulaire](./frontend/src/features/auth/pages/SignupOrganisation.jsx) et appels API d'inscription [signupOrganisation](./frontend/src/features/auth/api/authService.js).
+- Backend : modèle [Organisation](./backend/src/main/java/com/devondeck/api/organisation/Organisation.java), dépôt [OrganisationRepository](./backend/src/main/java/com/devondeck/api/organisation/OrganisationRepository.java), contrôleur et objets de requête/réponse dans `backend/src/main/java/com/devondeck/api/organisation/` ; traitement dans [OrganisationService](./backend/src/main/java/com/devondeck/api/organisation/OrganisationService.java).
+- PostgreSQL et tests : [migration V2](./backend/src/main/resources/db/migration/V2__create_organisations.sql) et [OrganisationApiTest](./backend/src/test/java/com/devondeck/api/organisation/OrganisationApiTest.java) (inscription, validation, e-mail en doublon et mot de passe haché).
+
+### US-03 — Connexion développeur
+
+- Frontend : [formulaire de connexion](./frontend/src/features/auth/pages/LoginDeveloppeur.jsx) et méthode `loginDeveloppeur` dans [authService](./frontend/src/features/auth/api/authService.js).
+- Backend : [AuthenticationController](./backend/src/main/java/com/devondeck/api/auth/AuthenticationController.java), [AuthenticationService](./backend/src/main/java/com/devondeck/api/auth/AuthenticationService.java), `LoginRequest` et `AuthenticationResponse` dans `backend/src/main/java/com/devondeck/api/auth/`.
+- Tests : [DeveloperRegistrationApiTest](./backend/src/test/java/com/devondeck/api/developer/DeveloperRegistrationApiTest.java) couvre aussi la connexion développeur, le jeton Bearer et les identifiants invalides.
+
+### Code partagé par ces user stories
+
+- Validation frontend des e-mails et indicateur de robustesse du mot de passe : [validators.js](./frontend/src/shared/utils/validators.js). Chaque formulaire conserve ses validations propres.
+- Champs, mise en page et gestion visuelle du mot de passe : `frontend/src/shared/components/ui/` et `frontend/src/shared/components/layout/`.
+- Hachage BCrypt utilisé à l'inscription et à la connexion : [PasswordConfig](./backend/src/main/java/com/devondeck/api/config/PasswordConfig.java).
+- La navigation vers les pages d'inscription et de connexion est centralisée dans [AppRoutes](./frontend/src/routes/AppRoutes.jsx).
