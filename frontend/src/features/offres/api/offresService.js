@@ -1,3 +1,4 @@
+/** US 12, 13, 14 et modification : appels API des offres de l'organisation. */
 import { getAuthSession } from '../../auth/api/authSession.js';
 
 const apiBaseUrl = (
@@ -7,6 +8,7 @@ const apiBaseUrl = (
 ).replace(/\/$/, '');
 const offresUrl = `${apiBaseUrl}/api/organisation/offres`;
 
+/** Erreur dédiée aux réponses 401, utilisée pour préserver les mutations déjà confirmées. */
 export class SessionExpiredError extends Error {
   constructor() {
     super('Votre session a expiré. Veuillez vous reconnecter.');
@@ -32,6 +34,7 @@ async function request(url, options = {}, fallbackMessage) {
     throw new Error('Impossible de contacter le serveur. Vérifiez que le backend est démarré.');
   }
 
+  // Le serveur invalide la session sur 401 ; les autres statuts gardent leur message métier.
   if (response.status === 401) {
     throw new SessionExpiredError();
   }
@@ -46,18 +49,19 @@ async function request(url, options = {}, fallbackMessage) {
   }
 
   if (!response.ok) {
+    // Les validations et conflits (notamment 409) conservent le message du serveur.
     const firstFieldError = result?.fields && Object.values(result.fields)[0];
     throw new Error(firstFieldError || result?.message || fallbackMessage);
   }
   return result;
 }
 
-/** US-13 : offres créées par l'organisation connectée. */
+/** US 13 : récupère en 200 les offres filtrées côté serveur pour l'organisation connectée. */
 export function listOffres({ signal } = {}) {
   return request(offresUrl, { signal }, 'Impossible de charger vos offres.');
 }
 
-/** US-12 : publication d'une offre (titre, description, ville, compétences). */
+/** US 12 : publie l'offre et renvoie la réponse serveur ou son erreur de validation. */
 export function createOffre({ title, description, ville, skills }) {
   return request(
     offresUrl,
@@ -69,7 +73,7 @@ export function createOffre({ title, description, ville, skills }) {
   );
 }
 
-/** Met à jour une offre existante appartenant à l'organisation connectée. */
+/** Extension US 12/13 : modifie une offre détenue par l'organisation connectée. */
 export function updateOffre(id, { title, description, secteur, ville, skills }) {
   return request(
     `${offresUrl}/${id}`,
@@ -81,7 +85,7 @@ export function updateOffre(id, { title, description, secteur, ville, skills }) 
   );
 }
 
-/** US-14 : suppression d'une offre. */
+/** US 14 : supprime une offre de l'organisation connectée ; le succès API est 204 sans corps. */
 export function deleteOffre(id) {
   return request(`${offresUrl}/${id}`, { method: 'DELETE' }, 'La suppression de l’offre a échoué.');
 }

@@ -1,3 +1,4 @@
+/** US 3 et 4 : lecture, validation et suppression de la session JWT du navigateur. */
 function decodeToken(token) {
   try {
     const encodedPayload = token.split('.')[1];
@@ -16,6 +17,7 @@ function readItem(key) {
   return sessionStorage.getItem(key) ?? localStorage.getItem(key);
 }
 
+/** Efface le jeton et le rôle des stockages persistants pour fermer la session. */
 export function clearAuthSession() {
   ['authToken', 'authRole'].forEach((key) => {
     sessionStorage.removeItem(key);
@@ -23,7 +25,7 @@ export function clearAuthSession() {
   });
 }
 
-/** Renvoie { token, role } si une session non expirée existe, sinon null. */
+/** Renvoie la session active ; supprime localement les jetons absents ou expirés. */
 export function getAuthSession() {
   const token = readItem('authToken');
   const role = readItem('authRole');
@@ -38,6 +40,7 @@ export function getAuthSession() {
   return { token, role, userId: Number.isNaN(userId) ? null : userId };
 }
 
+/** Indique si la session active appartient à une organisation. */
 export function isOrganisationLoggedIn() {
   return getAuthSession()?.role === 'ORGANISATION';
 }

@@ -1,3 +1,4 @@
+/** API du profil organisation utilisé dans la page de gestion des offres (US 12 à 14). */
 import { getAuthSession } from '../../auth/api/authSession.js';
 
 const apiBaseUrl = (
@@ -43,10 +44,12 @@ async function request(method, profile, signal) {
   return result;
 }
 
+/** Lit le profil de la session organisation courante. */
 export function getOrganisationSession({ signal } = {}) {
   return request('GET', null, signal);
 }
 
+/** Enregistre les coordonnées modifiées du profil organisation. */
 export function updateOrganisationProfile(profile) {
   return request('PUT', profile);
 }

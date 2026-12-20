@@ -29,7 +29,10 @@ public class JobOfferService {
         return JobOfferResponse.fromEntity(offer);
     }
 
-    /** US-13 : lister les offres de l'organisation, les plus récentes d'abord. */
+    /**
+     * US 13 : demande au repository les seules offres de l'organisation connectée
+     * et conserve l'ordre du plus récent au plus ancien.
+     */
     @Transactional(readOnly = true)
     public List<JobOfferResponse> listForOrganisation(Long organisationId) {
         return offers.findByOrganisationIdOrderByCreatedAtDescIdDesc(organisationId).stream()
@@ -52,7 +55,10 @@ public class JobOfferService {
         return JobOfferResponse.fromEntity(offer);
     }
 
-    /** US-14 : supprimer une offre. Une offre d'une autre organisation est traitée comme introuvable. */
+    /**
+     * US 14 : vérifie la propriété avant suppression ; une offre tierce est
+     * traitée comme introuvable pour ne pas révéler son existence.
+     */
     @Transactional
     public void delete(Long organisationId, Long offerId) {
         JobOffer offer = offers.findByIdAndOrganisationId(offerId, organisationId)

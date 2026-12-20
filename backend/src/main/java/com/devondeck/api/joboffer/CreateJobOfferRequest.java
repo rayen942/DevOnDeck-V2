@@ -5,6 +5,11 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
+/**
+ * Corps validé pour publier ou modifier une offre (US 12 et modification) ;
+ * les contraintes conservent les tailles et messages exposés par l'API.
+ * Le contrôleur traduit toute contrainte non respectée en réponse 400.
+ */
 public record CreateJobOfferRequest(
         @NotBlank(message = "Le titre est obligatoire.")
         @Size(max = 160, message = "Le titre ne doit pas dépasser 160 caractères.")

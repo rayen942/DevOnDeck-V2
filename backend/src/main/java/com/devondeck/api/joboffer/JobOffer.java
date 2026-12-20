@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Entité persistée d'une offre et de ses compétences ordonnées (US 12 à 14). */
 @Entity
 @Table(name = "job_offer")
 public class JobOffer {
@@ -49,6 +50,7 @@ public class JobOffer {
     protected JobOffer() {
     }
 
+    /** Construit une offre destinée à être persistée avec ses champs déjà normalisés. */
     public JobOffer(Long organisationId, String title, String description, String secteur, String ville, List<String> skills) {
         this.organisationId = organisationId;
         this.title = title;
@@ -59,6 +61,7 @@ public class JobOffer {
         this.createdAt = LocalDateTime.now();
     }
 
+    /** Remplace les détails modifiables sans changer le propriétaire ni la date de création. */
     public void updateDetails(String title, String description, String secteur, String ville, List<String> skills) {
         this.title = title;
         this.description = description;
@@ -68,34 +71,42 @@ public class JobOffer {
         this.skills.addAll(skills);
     }
 
+    /** Identifiant généré par la base. */
     public Long getId() {
         return id;
     }
 
+    /** Identifiant de l'organisation propriétaire. */
     public Long getOrganisationId() {
         return organisationId;
     }
 
+    /** Titre affiché de l'offre. */
     public String getTitle() {
         return title;
     }
 
+    /** Description affichée de l'offre. */
     public String getDescription() {
         return description;
     }
 
+    /** Secteur facultatif de l'offre. */
     public String getSecteur() {
         return secteur;
     }
 
+    /** Ville facultative de l'offre. */
     public String getVille() {
         return ville;
     }
 
+    /** Compétences conservées dans l'ordre de saisie. */
     public List<String> getSkills() {
         return skills;
     }
 
+    /** Date de création, conservée lors d'une modification. */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

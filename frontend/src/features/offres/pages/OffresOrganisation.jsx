@@ -1,5 +1,6 @@
+/** US 12, 13, 14 et modification : page de gestion des offres de l'organisation. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Briefcase, Loader2, MapPin, Plus, Save, Tag, Trash2, X } from 'lucide-react';
+import { Briefcase, Loader2, Plus, Save, X } from 'lucide-react';
 import Header from '../../../shared/components/layout/Header.jsx';
 import Footer from '../../../shared/components/layout/Footer.jsx';
 import Card from '../../../shared/components/ui/Card.jsx';
@@ -7,6 +8,7 @@ import Input from '../../../shared/components/ui/Input.jsx';
 import Select from '../../../shared/components/ui/Select.jsx';
 import Button from '../../../shared/components/ui/Button.jsx';
 import { TUNISIAN_CITIES } from '../../../shared/data/organisationOptions.js';
+import OrganisationOfferCard from '../components/OrganisationOfferCard.jsx';
 import OrganisationProfileCard from '../components/OrganisationProfileCard.jsx';
 import {
   SessionExpiredError,
@@ -54,12 +56,11 @@ const SKILL_SUGGESTIONS = [
   'Figma',
 ];
 
-const formatDate = (iso) =>
-  new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-
+/** Gère le formulaire de publication/modification et la liste des offres propres à l'organisation. */
 export default function OffresOrganisation() {
   const handleError = useCallback((error, setMessage) => {
     if (error instanceof SessionExpiredError) {
+      // Une 401 n'annule pas les mutations déjà confirmées par le serveur.
       setMessage(`${error.message} L’espace reste ouvert; les modifications déjà confirmées sont conservées.`);
       return;
     }
@@ -97,6 +98,7 @@ export default function OffresOrganisation() {
   const [pendingDeleteId, setPendingDeleteId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
+  /** Charge la liste et ignore les réponses tardives après annulation de la page. */
   const loadOffres = useCallback(async (signal) => {
     setLoadingList(true);
     setListError('');
@@ -130,6 +132,7 @@ export default function OffresOrganisation() {
     setServerError('');
   };
 
+  /** Préremplit le formulaire ; l'offre ne change côté serveur qu'après validation et enregistrement. */
   const handleEdit = (offer) => {
     setEditingOfferId(offer.id);
     setForm({
@@ -220,6 +223,7 @@ export default function OffresOrganisation() {
 
   const removeSkill = (skill) => setSkills((current) => current.filter((s) => s !== skill));
 
+  /** Reproduit les contraintes du DTO pour afficher les erreurs avant l'appel réseau. */
   const validate = (finalSkills) => {
     const next = {};
     if (!form.title.trim()) next.title = 'Le titre est obligatoire.';
@@ -232,6 +236,7 @@ export default function OffresOrganisation() {
     return next;
   };
 
+  /** Valide les compétences puis crée ou met à jour l'offre via le service API. */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError('');
@@ -252,6 +257,7 @@ export default function OffresOrganisation() {
         ? await createOffre({ ...form, skills: finalSkills })
         : await updateOffre(editingOfferId, { ...form, skills: finalSkills });
       let sessionRefreshError = null;
+      // Le message de succès n'est affiché qu'après confirmation de la mutation par l'API.
       if (!isEditing) {
         setOffres((current) => [savedOffer, ...current]);
         setNotice('Votre offre a été publiée.');
@@ -279,6 +285,7 @@ export default function OffresOrganisation() {
     }
   };
 
+  /** Envoie DELETE après confirmation explicite, puis retire l'offre seulement après succès. */
   const handleDelete = async (id) => {
     setDeletingId(id);
     setListError('');
@@ -528,6 +535,8 @@ export default function OffresOrganisation() {
                 )}
               </div>
 
+              {/* Ces états distinguent l'attente, l'échec récupérable et une liste réellement vide. */}
+              {/* L'erreur reste visible avec une action de reprise, sans masquer le formulaire. */}
               {listError && (
                 <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
                   {listError}
@@ -537,6 +546,7 @@ export default function OffresOrganisation() {
                 </div>
               )}
 
+              {/* Le chargement et l'état vide ne s'affichent qu'après la réponse correspondante. */}
               {loadingList ? (
                 <p className="mt-6 flex items-center gap-2 text-muted" role="status">
                   <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
@@ -553,84 +563,16 @@ export default function OffresOrganisation() {
 
               <ul className="mt-4 space-y-4">
                 {offres.map((offre) => (
-                  <li key={offre.id}>
-                    <Card className="border-l-4 border-l-brand p-5 sm:p-6">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="min-w-0">
-                          <h3 className="break-words text-lg font-bold">{offre.title}</h3>
-                          <p className="mt-1 text-sm text-muted">Publiée le {formatDate(offre.createdAt)}</p>
-                        </div>
-                        {pendingDeleteId !== offre.id && (
-                          <div className="flex shrink-0 items-center gap-1">
-                            <button
-                              type="button"
-                              disabled={submitting || deletingId !== null}
-                              onClick={() => setPendingDeleteId(offre.id)}
-                              className="rounded-lg p-2 text-muted transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
-                              aria-label={`Supprimer l’offre « ${offre.title} »`}
-                            >
-                              <Trash2 className="h-5 w-5" aria-hidden="true" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {offre.secteur && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-gray-50 px-3 py-1.5 text-sm font-medium text-ink">
-                            <Tag className="h-4 w-4 text-brand" aria-hidden="true" />
-                            {offre.secteur}
-                          </span>
-                        )}
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-gray-50 px-3 py-1.5 text-sm font-medium text-ink">
-                          <MapPin className="h-4 w-4 text-brand" aria-hidden="true" />
-                          {offre.ville || 'Ville non précisée'}
-                        </span>
-                      </div>
-
-                      <p className="mt-3 line-clamp-3 whitespace-pre-line break-words text-ink/80">
-                        {offre.description}
-                      </p>
-
-                      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Compétences recherchées">
-                        {offre.skills.map((skill) => (
-                          <li
-                            key={skill}
-                            className="rounded-full border border-brand/10 bg-brand-soft px-3 py-1 text-sm font-semibold text-brand"
-                          >
-                            {skill}
-                          </li>
-                        ))}
-                      </ul>
-
-                      {pendingDeleteId === offre.id && (
-                        <div role="alertdialog" aria-label="Confirmer la suppression" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4">
-                          <p className="text-sm font-medium text-red-800">
-                            Supprimer définitivement cette offre ? Cette action est irréversible.
-                          </p>
-                          <div className="mt-3 flex gap-3">
-                            <Button
-                              type="button"
-                              loading={deletingId === offre.id}
-                              onClick={() => handleDelete(offre.id)}
-                              className="!bg-red-600 !px-5 !py-2 !text-sm hover:!bg-red-700"
-                            >
-                              Supprimer
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              disabled={deletingId === offre.id}
-                              onClick={() => setPendingDeleteId(null)}
-                              className="!px-5 !py-2 !text-sm"
-                            >
-                              Annuler
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-                    </Card>
-                  </li>
+                  <OrganisationOfferCard
+                    key={offre.id}
+                    offre={offre}
+                    deletePending={pendingDeleteId === offre.id}
+                    deleting={deletingId === offre.id}
+                    busy={submitting || deletingId !== null}
+                    onRequestDelete={() => setPendingDeleteId(offre.id)}
+                    onDelete={() => handleDelete(offre.id)}
+                    onCancelDelete={() => setPendingDeleteId(null)}
+                  />
                 ))}
               </ul>
             </section>

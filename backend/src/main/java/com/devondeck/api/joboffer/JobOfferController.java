@@ -15,16 +15,24 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Réservé au rôle ORGANISATION (SecurityConfig : /api/organisation/**). */
+/**
+ * US 12, 13, 14 et modification : routes HTTP de gestion des offres.
+ * Le rôle ORGANISATION est exigé par {@code SecurityConfig}.
+ */
 @RestController
 @RequestMapping("/api/organisation/offres")
 public class JobOfferController {
     private final JobOfferService offerService;
 
+    /** Injecte le service métier des offres. */
     public JobOfferController(JobOfferService offerService) {
         this.offerService = offerService;
     }
 
+    /**
+     * US 12 : valide le corps avec {@code @Valid} (400 si invalide), crée l'offre
+     * pour l'organisation du JWT et répond 201 Created.
+     */
     @PostMapping
     public ResponseEntity<JobOfferResponse> create(
             @AuthenticationPrincipal JwtPrincipal principal,
@@ -34,11 +42,19 @@ public class JobOfferController {
                 .body(offerService.create(principal.id(), request));
     }
 
+    /**
+     * US 13 : renvoie en 200 OK les seules offres filtrées par l'organisation
+     * du JWT courant.
+     */
     @GetMapping
     public List<JobOfferResponse> list(@AuthenticationPrincipal JwtPrincipal principal) {
         return offerService.listForOrganisation(principal.id());
     }
 
+    /**
+     * Extension US 12/13 : modifie uniquement l'offre de l'organisation du JWT.
+     * {@code @Valid} répond 400 si le corps est invalide ; succès en 200 OK.
+     */
     @PutMapping("/{id}")
     public JobOfferResponse update(
             @AuthenticationPrincipal JwtPrincipal principal,
@@ -48,6 +64,10 @@ public class JobOfferController {
         return offerService.update(principal.id(), id, request);
     }
 
+    /**
+     * US 14 : supprime l'offre de l'organisation du JWT et répond 204 No Content ;
+     * une offre absente ou tierce produit un 404 via le gestionnaire dédié.
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
             @AuthenticationPrincipal JwtPrincipal principal,

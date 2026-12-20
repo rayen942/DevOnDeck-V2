@@ -22,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+/** Vérifie les contrats HTTP des US 12, 13, 14 et de la modification d'offres. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -69,6 +70,7 @@ class JobOfferApiTest {
     }
 
     // US-12
+    /** Vérifie la création valide, le statut 201 et la normalisation des compétences. */
     @Test
     void publishesOfferWithTitleDescriptionAndDeduplicatedSkills() throws Exception {
         mockMvc.perform(post("/api/organisation/offres")
@@ -86,6 +88,7 @@ class JobOfferApiTest {
                 .andExpect(jsonPath("$.skills[1]").value("Spring Boot"));
     }
 
+    /** Vérifie que le secteur facultatif peut être omis lors d'une publication. */
     @Test
     void publishesOfferWithoutSector() throws Exception {
         mockMvc.perform(post("/api/organisation/offres")
@@ -103,6 +106,7 @@ class JobOfferApiTest {
                 .andExpect(jsonPath("$.secteur").value(org.hamcrest.Matchers.nullValue()));
     }
 
+    /** Vérifie que la ville facultative peut être omise lors d'une publication. */
     @Test
     void publishesOfferWithoutCity() throws Exception {
         mockMvc.perform(post("/api/organisation/offres")
@@ -119,6 +123,7 @@ class JobOfferApiTest {
                 .andExpect(jsonPath("$.ville").value(org.hamcrest.Matchers.nullValue()));
     }
 
+    /** Vérifie que les champs invalides sont refusés avec le statut 400. */
     @Test
     void rejectsInvalidOffers() throws Exception {
         String[] invalidBodies = {
@@ -141,6 +146,7 @@ class JobOfferApiTest {
     }
 
     // US-13
+    /** Vérifie le filtrage sur l'organisation authentifiée et l'ordre du plus récent au plus ancien. */
     @Test
     void listsOnlyOffersOfTheAuthenticatedOrganisationNewestFirst() throws Exception {
         long first = createOffer(acme);
@@ -154,6 +160,7 @@ class JobOfferApiTest {
                 .andExpect(jsonPath("$[1].id").value(first));
     }
 
+    /** Vérifie qu'une organisation sans offre reçoit une liste vide avec le statut 200. */
     @Test
     void listIsEmptyWhenOrganisationHasNoOffer() throws Exception {
         mockMvc.perform(get("/api/organisation/offres").header(HttpHeaders.AUTHORIZATION, bearer(acme)))
@@ -161,6 +168,7 @@ class JobOfferApiTest {
                 .andExpect(jsonPath("$.length()").value(0));
     }
 
+    /** Vérifie le 200, le remplacement des champs et la normalisation des compétences. */
     @Test
     void updatesOwnOfferAndNormalizesItsSkills() throws Exception {
         long id = createOffer(acme);
@@ -195,6 +203,7 @@ class JobOfferApiTest {
                 .andExpect(jsonPath("$[0].title").value("Développeur React"));
     }
 
+    /** Vérifie qu'une organisation tierce reçoit 404 sans modifier l'offre d'origine. */
     @Test
     void cannotUpdateAnotherOrganisationsOffer() throws Exception {
         long id = createOffer(acme);
@@ -208,6 +217,7 @@ class JobOfferApiTest {
         Assertions.assertEquals("Développeur Java", offers.findById(id).orElseThrow().getTitle());
     }
 
+    /** Vérifie qu'un corps de modification invalide est refusé avec le statut 400. */
     @Test
     void rejectsInvalidOfferUpdates() throws Exception {
         long id = createOffer(acme);
@@ -222,6 +232,7 @@ class JobOfferApiTest {
     }
 
     // US-14
+    /** Vérifie le 204, la disparition de l'offre puis le 404 lors d'une seconde suppression. */
     @Test
     void deletesOwnOffer() throws Exception {
         long id = createOffer(acme);
@@ -237,6 +248,7 @@ class JobOfferApiTest {
                 .andExpect(status().isNotFound());
     }
 
+    /** Vérifie qu'une autre organisation reçoit 404 et que l'offre reste persistée. */
     @Test
     void cannotDeleteAnotherOrganisationsOffer() throws Exception {
         long id = createOffer(acme);
@@ -249,6 +261,7 @@ class JobOfferApiTest {
     }
 
     // Sécurité
+    /** Vérifie les 401 sans jeton et les 403 pour un rôle développeur sur les routes organisation. */
     @Test
     void requiresOrganisationRole() throws Exception {
         mockMvc.perform(get("/api/organisation/offres")).andExpect(status().isUnauthorized());

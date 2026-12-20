@@ -1,3 +1,4 @@
+/** Composant de profil organisation affiché dans la gestion des offres (US 12 à 14). */
 import { useCallback, useEffect, useState } from 'react';
 import { Building2, Edit3, Globe, Mail, MapPin, Save, X } from 'lucide-react';
 import Button from '../../../shared/components/ui/Button.jsx';
@@ -24,6 +25,10 @@ function validateWebsite(value) {
   return '';
 }
 
+/**
+ * Charge et permet d'éditer les coordonnées affichées au-dessus de la liste des offres.
+ * @param {{ onNameLoaded?: (name: string) => void }} props
+ */
 export default function OrganisationProfileCard({ onNameLoaded }) {
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -86,6 +91,7 @@ export default function OrganisationProfileCard({ onNameLoaded }) {
     form.ville.trim() !== profile.ville ||
     form.siteWeb.trim() !== (profile.siteWeb || '')
   );
+  /** Valide les champs avant l'appel API afin de conserver les messages de champ existants. */
   const handleSave = async () => {
     const nextWebsiteError = validateWebsite(form.siteWeb);
     const nextFieldErrors = {
