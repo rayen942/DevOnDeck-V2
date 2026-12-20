@@ -6,14 +6,7 @@ import Input from '../../../shared/components/ui/Input.jsx';
 import PasswordInput from '../../../shared/components/ui/PasswordInput.jsx';
 import Button from '../../../shared/components/ui/Button.jsx';
 import { loginDeveloppeur, persistAuthSession } from '../api/authService.js';
-import { isEmail } from '../../../shared/utils/validators.js';
-
-function validateDeveloperLogin({ email, password }) {
-  const errors = {};
-  if (!isEmail(email)) errors.email = 'Saisissez une adresse e-mail valide.';
-  if (!password) errors.password = 'Le mot de passe est obligatoire.';
-  return errors;
-}
+import { validateDeveloperLogin } from '../authValidation.js';
 
 export default function LoginDeveloppeur() {
   const [form, setForm] = useState({ email: '', password: '', remember: false });

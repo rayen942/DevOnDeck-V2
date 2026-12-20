@@ -11,8 +11,9 @@ import {
   persistAuthSession,
   signupOrganisation,
 } from '../api/authService.js';
+import { validateOrganisationSignup } from '../authValidation.js';
 import { ORGANISATION_SECTORS, TUNISIAN_CITIES } from '../../../shared/data/organisationOptions.js';
-import { isEmail, passwordLabel, passwordScore } from '../../../shared/utils/validators.js';
+import { passwordLabel, passwordScore } from '../../../shared/utils/validators.js';
 
 const initialForm = {
   raisonSociale: '',
@@ -30,17 +31,6 @@ const strengthStyles = {
   Moyen: { bar: 'bg-orange-500', text: 'text-orange-700', width: 'w-2/4' },
   Fort: { bar: 'bg-green-600', text: 'text-green-700', width: 'w-full' },
 };
-
-function validateOrganisationSignup({ raisonSociale, secteur, email, password, confirmation, terms }) {
-  const errors = {};
-  if (!raisonSociale.trim()) errors.raisonSociale = 'La raison sociale est obligatoire.';
-  if (!secteur.trim()) errors.secteur = 'Le secteur d’activité est obligatoire.';
-  if (!isEmail(email)) errors.email = 'Saisissez une adresse e-mail valide.';
-  if (password.length < 8) errors.password = 'Le mot de passe doit contenir au moins 8 caractères.';
-  if (confirmation !== password) errors.confirmation = 'Les mots de passe ne correspondent pas.';
-  if (!terms) errors.terms = 'Vous devez accepter les conditions pour continuer.';
-  return errors;
-}
 
 export default function SignupOrganisation() {
   const navigate = useNavigate();
