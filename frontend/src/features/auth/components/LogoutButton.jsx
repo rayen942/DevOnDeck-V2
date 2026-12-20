@@ -10,6 +10,7 @@ export default function LogoutButton({ className, onLogoutStart }) {
   const [error, setError] = useState('');
 
   const handleLogout = async () => {
+    // ST-46 à ST-52 : termine la session côté serveur avant de revenir à l’accueil.
     setLoading(true);
     setError('');
     onLogoutStart?.();

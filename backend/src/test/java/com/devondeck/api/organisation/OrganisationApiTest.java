@@ -67,6 +67,7 @@ class OrganisationApiTest {
     }
 
     @Test
+    // ST-27 à ST-34 : couvre la connexion organisation et la création du JWT.
     void registersOrganisationAndAuthenticatesWithBearerToken() throws Exception {
         mockMvc.perform(post("/api/organisations/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -186,6 +187,7 @@ class OrganisationApiTest {
     }
 
     @Test
+    // ST-27 à ST-34 : vérifie le rejet des identifiants incorrects ou invalides.
     void rejectsIncorrectCredentialsAndInvalidLoginInput() throws Exception {
         organisationRepository.save(new Organisation(
                 "DevOnDeck",
@@ -227,6 +229,35 @@ class OrganisationApiTest {
     }
 
     @Test
+    // ST-27 à ST-34 : les routes publiques d’organisation ignorent un Bearer invalide.
+    void publicOrganisationEndpointsIgnoreInvalidBearerTokens() throws Exception {
+        mockMvc.perform(post("/api/organisations/register")
+                        .header("Authorization", "Bearer invalid.token.value")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registrationJson("contact@example.com", "StrongPass1!")))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/organisations/login")
+                        .header("Authorization", "Bearer invalid.token.value")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", "contact@example.com",
+                                "password", "StrongPass1!"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("ORGANISATION"));
+    }
+
+    @Test
+    void rejectsUnreadableLoginRequestBody() throws Exception {
+        mockMvc.perform(post("/api/organisations/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Le corps de la requête est invalide."));
+    }
+
+    @Test
     void rejectsDuplicateOrganisationEmailWithoutCaseSensitivity() throws Exception {
         mockMvc.perform(post("/api/organisations/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -256,6 +287,7 @@ class OrganisationApiTest {
     }
 
     @Test
+    // ST-35 à ST-45 : vérifie le rejet des jetons absents, invalides, expirés ou mal attribués.
     void rejectsMissingInvalidExpiredAndWrongRoleTokens() throws Exception {
         Organisation saved = organisationRepository.save(new Organisation(
                 "DevOnDeck",
@@ -305,6 +337,7 @@ class OrganisationApiTest {
     }
 
     @Test
+    // ST-46 à ST-52 : confirme la révocation du jeton après déconnexion.
     void logoutRevokesOrganizationToken() throws Exception {
         organisationRepository.save(new Organisation(
                 "DevOnDeck",
@@ -344,6 +377,7 @@ class OrganisationApiTest {
     }
 
     @Test
+    // ST-35 à ST-45 : le renouvellement crée un nouveau jeton pour une session valide.
     void refreshesAnAuthenticatedOrganisationSession() throws Exception {
         Organisation saved = organisationRepository.save(new Organisation(
                 "DevOnDeck",
