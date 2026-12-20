@@ -71,6 +71,7 @@ public class AuthenticationService {
     }
 
     private void ensureBcryptPasswordLength(String password) {
+        // BCrypt ne traite que les 72 premiers octets; on rejette le surplus plutôt que de le tronquer.
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new InvalidRegistrationException("Le mot de passe ne doit pas dépasser 72 octets.");
         }

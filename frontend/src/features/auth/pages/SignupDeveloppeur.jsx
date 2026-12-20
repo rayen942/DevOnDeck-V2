@@ -52,6 +52,19 @@ const strengthStyles = {
   Fort: { bar: 'bg-green-600', text: 'text-green-700', width: 'w-full' },
 };
 
+function validateDeveloperSignup(form) {
+  const errors = {};
+  if (!form.prenom.trim()) errors.prenom = 'Le prénom est obligatoire.';
+  if (!form.nom.trim()) errors.nom = 'Le nom est obligatoire.';
+  if (!form.title.trim()) errors.title = 'Le titre professionnel est obligatoire.';
+  if (form.title.trim().length > 100) errors.title = 'Le titre professionnel ne doit pas dépasser 100 caractères.';
+  if (!isEmail(form.email)) errors.email = 'Saisissez une adresse e-mail valide.';
+  if (form.password.length < 8) errors.password = 'Le mot de passe doit contenir au moins 8 caractères.';
+  if (form.confirmation !== form.password) errors.confirmation = 'Les mots de passe ne correspondent pas.';
+  if (!form.terms) errors.terms = 'Vous devez accepter les conditions pour continuer.';
+  return errors;
+}
+
 export default function SignupDeveloppeur() {
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
@@ -68,23 +81,10 @@ export default function SignupDeveloppeur() {
   const score = passwordScore(form.password);
   const label = passwordLabel(score);
 
-  const validate = () => {
-    const next = {};
-    if (!form.prenom.trim()) next.prenom = 'Le prénom est obligatoire.';
-    if (!form.nom.trim()) next.nom = 'Le nom est obligatoire.';
-    if (!form.title.trim()) next.title = 'Le titre professionnel est obligatoire.';
-    if (form.title.trim().length > 100) next.title = 'Le titre professionnel ne doit pas dépasser 100 caractères.';
-    if (!isEmail(form.email)) next.email = 'Saisissez une adresse e-mail valide.';
-    if (form.password.length < 8) next.password = 'Le mot de passe doit contenir au moins 8 caractères.';
-    if (form.confirmation !== form.password) next.confirmation = 'Les mots de passe ne correspondent pas.';
-    if (!form.terms) next.terms = 'Vous devez accepter les conditions pour continuer.';
-    return next;
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError('');
-    const next = validate();
+    const next = validateDeveloperSignup(form);
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 

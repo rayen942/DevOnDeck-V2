@@ -29,6 +29,7 @@ public class Organisation {
     @Column(nullable = false, unique = true, length = 254)
     private String email;
 
+    // Cette colonne stocke le hash BCrypt, jamais le mot de passe en clair.
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
