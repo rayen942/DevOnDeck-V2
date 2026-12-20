@@ -29,6 +29,7 @@ export default function LoginOrganisation() {
   };
 
   const handleSubmit = async (e) => {
+    // ST-27 à ST-34 : valide le formulaire, connecte l’organisation et conserve sa session.
     e.preventDefault();
     setServerError('');
     const next = validate();

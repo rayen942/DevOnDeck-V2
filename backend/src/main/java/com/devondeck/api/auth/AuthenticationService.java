@@ -43,6 +43,7 @@ public class AuthenticationService {
         return createResponse(developer.getId(), email, "DEVELOPPEUR");
     }
 
+    // ST-33 : compare le mot de passe fourni avec le hash BCrypt enregistré.
     @Transactional(readOnly = true)
     public AuthenticationResponse authenticateOrganisation(LoginRequest request) {
         ensureBcryptPasswordLength(request.password());
