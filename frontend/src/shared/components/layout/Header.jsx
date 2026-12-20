@@ -57,9 +57,15 @@ export default function Header() {
         <div className="hidden items-center gap-3 md:flex">
           {isOrganisation && (
             <>
-            <Link to="/organisation/offres" className={buttonClasses('primary', '!px-5 !py-2 !text-sm')}>
-              Mes offres
-            </Link>
+              <Link
+                to="/organisation/developpeurs"
+                className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
+              >
+                Développeurs
+              </Link>
+              <Link to="/organisation/offres" className={buttonClasses('primary', '!px-5 !py-2 !text-sm')}>
+                Mes offres
+              </Link>
               <LogoutButton className={buttonClasses('outline', '!px-5 !py-2 !text-sm')} />
             </>
           )}
@@ -128,6 +134,13 @@ export default function Header() {
           <div className="flex flex-col gap-3">
             {isOrganisation && (
               <>
+                <Link
+                  to="/organisation/developpeurs"
+                  onClick={() => setOpen(false)}
+                  className={buttonClasses('outline', '!text-brand')}
+                >
+                  Développeurs
+                </Link>
                 <Link to="/organisation/offres" onClick={() => setOpen(false)} className={buttonClasses('primary')}>
                   Mes offres
                 </Link>

@@ -91,6 +91,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/developer/**", "/api/developers/me/**")
                         .hasRole("DEVELOPPEUR")
                         .requestMatchers("/api/organisation/**").hasRole("ORGANISATION")
+                        .requestMatchers(HttpMethod.GET, "/api/developers").hasRole("ORGANISATION")
                         .requestMatchers("/api/developers/me").hasRole("DEVELOPPEUR")
                         .requestMatchers(HttpMethod.POST, "/api/auth/logout")
                         .hasAnyRole("ORGANISATION", "DEVELOPPEUR")
