@@ -8,6 +8,13 @@ import Button from '../../../shared/components/ui/Button.jsx';
 import { loginDeveloppeur, persistAuthSession } from '../api/authService.js';
 import { isEmail } from '../../../shared/utils/validators.js';
 
+function validateDeveloperLogin(form) {
+  const errors = {};
+  if (!isEmail(form.email)) errors.email = 'Saisissez une adresse e-mail valide.';
+  if (!form.password) errors.password = 'Le mot de passe est obligatoire.';
+  return errors;
+}
+
 export default function LoginDeveloppeur() {
   const [form, setForm] = useState({ email: '', password: '', remember: false });
   const [errors, setErrors] = useState({});
@@ -18,17 +25,10 @@ export default function LoginDeveloppeur() {
   const update = (field) => (e) =>
     setForm((f) => ({ ...f, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
-  const validate = () => {
-    const next = {};
-    if (!isEmail(form.email)) next.email = 'Saisissez une adresse e-mail valide.';
-    if (!form.password) next.password = 'Le mot de passe est obligatoire.';
-    return next;
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError('');
-    const next = validate();
+    const next = validateDeveloperLogin(form);
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
