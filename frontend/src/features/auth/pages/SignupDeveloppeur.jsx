@@ -52,16 +52,18 @@ const strengthStyles = {
   Fort: { bar: 'bg-green-600', text: 'text-green-700', width: 'w-full' },
 };
 
-function validateDeveloperSignup(form) {
+function validateDeveloperSignup({ prenom, nom, title, email, password, confirmation, terms }) {
   const errors = {};
-  if (!form.prenom.trim()) errors.prenom = 'Le prénom est obligatoire.';
-  if (!form.nom.trim()) errors.nom = 'Le nom est obligatoire.';
-  if (!form.title.trim()) errors.title = 'Le titre professionnel est obligatoire.';
-  if (form.title.trim().length > 100) errors.title = 'Le titre professionnel ne doit pas dépasser 100 caractères.';
-  if (!isEmail(form.email)) errors.email = 'Saisissez une adresse e-mail valide.';
-  if (form.password.length < 8) errors.password = 'Le mot de passe doit contenir au moins 8 caractères.';
-  if (form.confirmation !== form.password) errors.confirmation = 'Les mots de passe ne correspondent pas.';
-  if (!form.terms) errors.terms = 'Vous devez accepter les conditions pour continuer.';
+  const trimmedTitle = title.trim();
+
+  if (!prenom.trim()) errors.prenom = 'Le prénom est obligatoire.';
+  if (!nom.trim()) errors.nom = 'Le nom est obligatoire.';
+  if (!trimmedTitle) errors.title = 'Le titre professionnel est obligatoire.';
+  if (trimmedTitle.length > 100) errors.title = 'Le titre professionnel ne doit pas dépasser 100 caractères.';
+  if (!isEmail(email)) errors.email = 'Saisissez une adresse e-mail valide.';
+  if (password.length < 8) errors.password = 'Le mot de passe doit contenir au moins 8 caractères.';
+  if (confirmation !== password) errors.confirmation = 'Les mots de passe ne correspondent pas.';
+  if (!terms) errors.terms = 'Vous devez accepter les conditions pour continuer.';
   return errors;
 }
 

@@ -8,10 +8,10 @@ import Button from '../../../shared/components/ui/Button.jsx';
 import { loginDeveloppeur, persistAuthSession } from '../api/authService.js';
 import { isEmail } from '../../../shared/utils/validators.js';
 
-function validateDeveloperLogin(form) {
+function validateDeveloperLogin({ email, password }) {
   const errors = {};
-  if (!isEmail(form.email)) errors.email = 'Saisissez une adresse e-mail valide.';
-  if (!form.password) errors.password = 'Le mot de passe est obligatoire.';
+  if (!isEmail(email)) errors.email = 'Saisissez une adresse e-mail valide.';
+  if (!password) errors.password = 'Le mot de passe est obligatoire.';
   return errors;
 }
 

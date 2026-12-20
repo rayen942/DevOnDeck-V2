@@ -31,14 +31,14 @@ const strengthStyles = {
   Fort: { bar: 'bg-green-600', text: 'text-green-700', width: 'w-full' },
 };
 
-function validateOrganisationSignup(form) {
+function validateOrganisationSignup({ raisonSociale, secteur, email, password, confirmation, terms }) {
   const errors = {};
-  if (!form.raisonSociale.trim()) errors.raisonSociale = 'La raison sociale est obligatoire.';
-  if (!form.secteur.trim()) errors.secteur = 'Le secteur d’activité est obligatoire.';
-  if (!isEmail(form.email)) errors.email = 'Saisissez une adresse e-mail valide.';
-  if (form.password.length < 8) errors.password = 'Le mot de passe doit contenir au moins 8 caractères.';
-  if (form.confirmation !== form.password) errors.confirmation = 'Les mots de passe ne correspondent pas.';
-  if (!form.terms) errors.terms = 'Vous devez accepter les conditions pour continuer.';
+  if (!raisonSociale.trim()) errors.raisonSociale = 'La raison sociale est obligatoire.';
+  if (!secteur.trim()) errors.secteur = 'Le secteur d’activité est obligatoire.';
+  if (!isEmail(email)) errors.email = 'Saisissez une adresse e-mail valide.';
+  if (password.length < 8) errors.password = 'Le mot de passe doit contenir au moins 8 caractères.';
+  if (confirmation !== password) errors.confirmation = 'Les mots de passe ne correspondent pas.';
+  if (!terms) errors.terms = 'Vous devez accepter les conditions pour continuer.';
   return errors;
 }
 
