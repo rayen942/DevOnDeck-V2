@@ -75,6 +75,27 @@ class DeveloperProfileApiTest {
                 .andExpect(jsonPath("$.title").value("DevOps Engineer"));
     }
 
+    @Test
+    void createProfileWithCareerDetails_returns201WithCareerFields() throws Exception {
+        Map<String, Object> body = Map.of(
+                "userId", 21,
+                "title", "Développeuse backend",
+                "city", "Paris",
+                "githubUrl", "https://github.com/ada",
+                "linkedinUrl", "https://www.linkedin.com/in/ada",
+                "experienceYears", 8
+        );
+
+        mockMvc.perform(post("/api/profiles")
+                        .header("Authorization", "Bearer " + tokenFor(21L))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.githubUrl").value("https://github.com/ada"))
+                .andExpect(jsonPath("$.linkedinUrl").value("https://www.linkedin.com/in/ada"))
+                .andExpect(jsonPath("$.experienceYears").value(8));
+    }
+
     // ─── T7.8-B : Titre vide → 400 ────────────────────────────────────────────
 
     @Test

@@ -16,23 +16,12 @@ import {
   updateProfile,
   uploadProfileCv,
 } from '../../services/profileService.js';
+import {
+  validateExperienceYears,
+  validateProfileUrl,
+} from '../../utils/profileValidators.js';
 
 const MAX_CV_SIZE = 5 * 1024 * 1024;
-
-function validateUrl(value, label) {
-  if (!value.trim()) return '';
-  try {
-    const url = new URL(value.trim());
-    const expectedHost = label === 'GitHub' ? 'github.com' : 'linkedin.com';
-    const hostMatches = url.hostname === expectedHost || url.hostname.endsWith(`.${expectedHost}`);
-    if (!['http:', 'https:'].includes(url.protocol) || !hostMatches) {
-      return `Saisissez une URL complète vers un profil ${label}.`;
-    }
-  } catch {
-    return `Saisissez une URL complète vers un profil ${label}.`;
-  }
-  return '';
-}
 
 export default function DeveloperCareerCard({ profile, onProfileUpdated }) {
   const fileInputRef = useRef(null);
@@ -72,15 +61,9 @@ export default function DeveloperCareerCard({ profile, onProfileUpdated }) {
 
   const handleSave = async () => {
     const nextErrors = {
-      githubUrl: validateUrl(form.githubUrl, 'GitHub'),
-      linkedinUrl: validateUrl(form.linkedinUrl, 'LinkedIn'),
-      experienceYears:
-        form.experienceYears === '' ||
-        (Number.isInteger(Number(form.experienceYears)) &&
-          Number(form.experienceYears) >= 0 &&
-          Number(form.experienceYears) <= 60)
-          ? ''
-          : 'Indiquez un nombre entier entre 0 et 60.',
+      githubUrl: validateProfileUrl(form.githubUrl, 'GitHub'),
+      linkedinUrl: validateProfileUrl(form.linkedinUrl, 'LinkedIn'),
+      experienceYears: validateExperienceYears(form.experienceYears),
     };
     setErrors(nextErrors);
     if (Object.values(nextErrors).some(Boolean)) return;

@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Edit3,
   MapPin,
-  Mail,
   RefreshCw,
   User,
   UserPlus,
@@ -17,30 +16,17 @@ import Logo from '../../shared/components/layout/Logo.jsx';
 import Card from '../../shared/components/ui/Card.jsx';
 import Input from '../../shared/components/ui/Input.jsx';
 import Button, { buttonClasses } from '../../shared/components/ui/Button.jsx';
-import LogoutButton from '../../features/auth/components/LogoutButton.jsx';
-import {
-  getCurrentProfileId,
-  getDeveloperAccount,
-  getProfile,
-  setCurrentProfileId,
-  updateDeveloperAccount,
-  updateProfile,
-} from '../../services/profileService.js';
+import { getCurrentProfileId, getProfile, updateProfile } from '../../services/profileService.js';
 import { getLanguages } from '../../services/profileDetailsService.js';
 import { getSkills } from '../../services/profileDetailsService.js';
 import { getBio } from '../../services/profileDetailsService.js';
-import {
-  validateCity,
-  validatePersonName,
-  validateTitle,
-} from '../../utils/profileValidators.js';
+import { validateTitle, validateCity } from '../../utils/profileValidators.js';
 import LanguagesCard from '../../components/profile/LanguagesCard.jsx';
 import SkillsCard from '../../components/profile/SkillsCard.jsx';
 import BioCard from '../../components/profile/BioCard.jsx';
-import DeveloperCareerCard from '../../components/profile/DeveloperCareerCard.jsx';
 
+// Affiche le profil existant et permet de modifier ses informations générales.
 export default function ProfilDeveloppeur() {
-  const [account, setAccount] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -52,11 +38,6 @@ export default function ProfilDeveloppeur() {
   const [editErrors, setEditErrors] = useState({});
   const [editTouched, setEditTouched] = useState({});
   const [saving, setSaving] = useState(false);
-  const [editingPersonal, setEditingPersonal] = useState(false);
-  const [personalForm, setPersonalForm] = useState({ prenom: '', nom: '' });
-  const [personalErrors, setPersonalErrors] = useState({});
-  const [personalTouched, setPersonalTouched] = useState({});
-  const [savingPersonal, setSavingPersonal] = useState(false);
 
   // Données de complétion
   const [langCount, setLangCount] = useState(0);
@@ -68,70 +49,48 @@ export default function ProfilDeveloppeur() {
     setTimeout(() => setStatusMessage(''), 4000);
   };
 
-  const computeCompletion = useCallback((accountData, prof, langs, skills, bio) => {
+  const computeCompletion = useCallback((prof, langs, skills, bio) => {
     let score = 0;
-    const total = 10;
-    if (accountData?.prenom?.trim() && accountData?.nom?.trim()) score++;
+    const total = 4;
     if (prof?.title) score++;
-    if (prof?.city) score++;
     if (langs > 0) score++;
     if (skills > 0) score++;
     if (bio) score++;
-    if (prof?.githubUrl) score++;
-    if (prof?.linkedinUrl) score++;
-    if (prof?.experienceYears !== null && prof?.experienceYears !== undefined) score++;
-    if (prof?.hasCv) score++;
     return Math.round((score / total) * 100);
   }, []);
 
+  // Récupère le profil associé à l'identifiant conservé dans le navigateur.
   const loadProfile = useCallback(async () => {
+    const profileId = getCurrentProfileId();
+    if (!profileId) {
+      setLoading(false);
+      setProfile(null);
+      return;
+    }
+
     setLoading(true);
     setError('');
     try {
-      const accountData = await getDeveloperAccount();
-      const profileId = Object.prototype.hasOwnProperty.call(accountData, 'profileId')
-        ? accountData.profileId
-        : getCurrentProfileId();
-      const data = profileId ? await getProfile(profileId) : null;
-      const currentProfile = data?.userId === accountData.id ? data : null;
-      if (profileId && currentProfile) {
-        setCurrentProfileId(currentProfile.id);
-      } else if (profileId) {
-        setCurrentProfileId(null);
-      }
-
-      setAccount(accountData);
-      setProfile(currentProfile);
+      const data = await getProfile(profileId);
+      setProfile(data);
 
       // Charger les données de complétion en parallèle
-      if (currentProfile) {
-        try {
-          const [langs, sk, bio] = await Promise.all([
-            getLanguages(currentProfile.id),
-            getSkills(currentProfile.id),
-            getBio(currentProfile.id),
-          ]);
-          setLangCount(langs.length);
-          setSkillCount(sk.length);
-          setHasBio(!!bio && bio.trim().length > 0);
-        } catch {
-          // Les cartes géreront leurs propres erreurs
-        }
+      try {
+        const [langs, sk, bio] = await Promise.all([
+          getLanguages(profileId),
+          getSkills(profileId),
+          getBio(profileId),
+        ]);
+        setLangCount(langs.length);
+        setSkillCount(sk.length);
+        setHasBio(!!bio && bio.trim().length > 0);
+      } catch {
+        // Les cartes géreront leurs propres erreurs
       }
     } catch (err) {
       setError(err.message || 'Impossible de joindre le serveur.');
     } finally {
       setLoading(false);
-    }
-  }, []);
-
-  const refreshProfile = useCallback(async () => {
-    const profileId = getCurrentProfileId();
-    if (!profileId) return;
-    try {
-      setProfile(await getProfile(profileId));
-    } catch (err) {
-      setError(err.message || 'Impossible de récupérer le profil.');
     }
   }, []);
 
@@ -141,6 +100,7 @@ export default function ProfilDeveloppeur() {
 
   // ─── Mode édition ────────────────────────────────────────────────────────
 
+  // Copie les valeurs actuelles dans le formulaire avant d'activer l'édition.
   const startEdit = () => {
     setEditForm({ title: profile.title || '', city: profile.city || '' });
     setEditErrors({});
@@ -148,12 +108,14 @@ export default function ProfilDeveloppeur() {
     setEditing(true);
   };
 
+  // Ferme le formulaire de modification et efface les erreurs affichées.
   const cancelEdit = () => {
     setEditing(false);
     setEditErrors({});
     setEditTouched({});
   };
 
+  // Met à jour la valeur du champ et revalide les champs déjà visités.
   const handleEditChange = (field) => (e) => {
     const value = e.target.value;
     setEditForm((prev) => ({ ...prev, [field]: value }));
@@ -163,6 +125,7 @@ export default function ProfilDeveloppeur() {
     }
   };
 
+  // Vérifie un champ lorsque l'utilisateur le quitte.
   const handleEditBlur = (field) => () => {
     setEditTouched((prev) => ({ ...prev, [field]: true }));
     const val = editForm[field];
@@ -170,6 +133,7 @@ export default function ProfilDeveloppeur() {
     setEditErrors((prev) => ({ ...prev, [field]: err }));
   };
 
+  // Autorise l'enregistrement seulement si les valeurs sont valides et ont changé.
   const isEditFormValid =
     editForm.title.trim().length > 0 &&
     !validateTitle(editForm.title) &&
@@ -179,6 +143,7 @@ export default function ProfilDeveloppeur() {
     editForm.title.trim() !== (profile?.title || '') ||
     editForm.city.trim() !== (profile?.city || '');
 
+  // Valide les nouvelles valeurs, les enregistre via l'API et actualise l'affichage.
   const handleSaveEdit = async () => {
     const tErr = validateTitle(editForm.title);
     const cErr = validateCity(editForm.city);
@@ -191,9 +156,6 @@ export default function ProfilDeveloppeur() {
       const updated = await updateProfile(profile.id, {
         title: editForm.title.trim(),
         city: editForm.city.trim() || null,
-        githubUrl: profile.githubUrl,
-        linkedinUrl: profile.linkedinUrl,
-        experienceYears: profile.experienceYears,
       });
       setProfile(updated);
       setEditing(false);
@@ -205,75 +167,9 @@ export default function ProfilDeveloppeur() {
     }
   };
 
-  const startPersonalEdit = () => {
-    setPersonalForm({ prenom: account?.prenom || '', nom: account?.nom || '' });
-    setPersonalErrors({});
-    setPersonalTouched({});
-    setEditingPersonal(true);
-  };
-
-  const handlePersonalChange = (field) => (event) => {
-    const value = event.target.value;
-    setPersonalForm((previous) => ({ ...previous, [field]: value }));
-    if (personalTouched[field]) {
-      const label = field === 'prenom' ? 'prénom' : 'nom';
-      setPersonalErrors((previous) => ({
-        ...previous,
-        [field]: validatePersonName(value, label),
-      }));
-    }
-  };
-
-  const handlePersonalBlur = (field) => () => {
-    setPersonalTouched((previous) => ({ ...previous, [field]: true }));
-    const label = field === 'prenom' ? 'prénom' : 'nom';
-    setPersonalErrors((previous) => ({
-      ...previous,
-      [field]: validatePersonName(personalForm[field], label),
-    }));
-  };
-
-  const isPersonalFormValid =
-    !validatePersonName(personalForm.prenom, 'prénom') &&
-    !validatePersonName(personalForm.nom, 'nom');
-  const hasPersonalChanges =
-    personalForm.prenom.trim() !== (account?.prenom || '') ||
-    personalForm.nom.trim() !== (account?.nom || '');
-
-  const handleSavePersonal = async () => {
-    const errors = {
-      prenom: validatePersonName(personalForm.prenom, 'prénom'),
-      nom: validatePersonName(personalForm.nom, 'nom'),
-    };
-    setPersonalTouched({ prenom: true, nom: true });
-    setPersonalErrors(errors);
-    if (errors.prenom || errors.nom) return;
-
-    setSavingPersonal(true);
-    try {
-      const updated = await updateDeveloperAccount({
-        prenom: personalForm.prenom.trim(),
-        nom: personalForm.nom.trim(),
-      });
-      setAccount(updated);
-      setEditingPersonal(false);
-      showStatus('Informations personnelles mises à jour.');
-    } catch (err) {
-      setPersonalErrors((previous) => ({ ...previous, server: err.message }));
-    } finally {
-      setSavingPersonal(false);
-    }
-  };
-
   const completion = profile
-    ? computeCompletion(account, profile, langCount, skillCount, hasBio)
+    ? computeCompletion(profile, langCount, skillCount, hasBio)
     : 0;
-  const displayName = [account?.prenom, account?.nom].filter(Boolean).join(' ');
-  const initials = [account?.prenom, account?.nom]
-    .filter(Boolean)
-    .map((name) => name.charAt(0))
-    .join('')
-    .toUpperCase() || 'DV';
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -285,7 +181,6 @@ export default function ProfilDeveloppeur() {
           </Link>
           <nav className="flex items-center gap-3">
             <span className="text-sm font-semibold text-muted">Espace Développeur</span>
-            <LogoutButton className={buttonClasses('outline', '!px-4 !py-2 !text-sm')} />
           </nav>
         </div>
       </header>
@@ -321,111 +216,6 @@ export default function ProfilDeveloppeur() {
               Réessayer
             </button>
           </div>
-        )}
-
-        {!loading && account && (
-          <Card className="mb-6 p-6">
-            <div className="flex items-center justify-between border-b border-line pb-4">
-              <div>
-                <h3 className="text-base font-semibold text-ink">Informations personnelles</h3>
-                <p className="text-sm text-muted">Votre identité et votre adresse de compte</p>
-              </div>
-              {!editingPersonal && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={startPersonalEdit}
-                  className="text-sm"
-                >
-                  <Edit3 className="h-4 w-4" aria-hidden="true" />
-                  Modifier
-                </Button>
-              )}
-            </div>
-
-            {personalErrors.server && (
-              <div
-                role="alert"
-                className="mt-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
-              >
-                <AlertCircle className="h-4 w-4 flex-shrink-0 text-red-600" aria-hidden="true" />
-                <span>{personalErrors.server}</span>
-              </div>
-            )}
-
-            {!editingPersonal ? (
-              <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div>
-                  <dt className="text-xs font-semibold text-muted">Prénom</dt>
-                  <dd className="mt-1 text-sm font-medium text-ink">{account.prenom}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-semibold text-muted">Nom</dt>
-                  <dd className="mt-1 text-sm font-medium text-ink">{account.nom}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-semibold text-muted">E-mail</dt>
-                  <dd className="mt-1 flex items-center gap-1.5 break-all text-sm font-medium text-ink">
-                    <Mail className="h-4 w-4 flex-shrink-0 text-muted" aria-hidden="true" />
-                    {account.email}
-                  </dd>
-                </div>
-              </dl>
-            ) : (
-              <div className="mt-4 space-y-4">
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <Input
-                    id="edit-first-name"
-                    label="Prénom"
-                    icon={User}
-                    value={personalForm.prenom}
-                    onChange={handlePersonalChange('prenom')}
-                    onBlur={handlePersonalBlur('prenom')}
-                    error={personalTouched.prenom ? personalErrors.prenom : ''}
-                    maxLength={100}
-                    autoComplete="given-name"
-                    required
-                  />
-                  <Input
-                    id="edit-last-name"
-                    label="Nom"
-                    icon={User}
-                    value={personalForm.nom}
-                    onChange={handlePersonalChange('nom')}
-                    onBlur={handlePersonalBlur('nom')}
-                    error={personalTouched.nom ? personalErrors.nom : ''}
-                    maxLength={100}
-                    autoComplete="family-name"
-                    required
-                  />
-                </div>
-                <p className="text-sm text-muted">
-                  E-mail du compte : <span className="font-medium text-ink">{account.email}</span>
-                </p>
-                <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setEditingPersonal(false)}
-                    className="text-sm"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                    Annuler
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    loading={savingPersonal}
-                    disabled={!isPersonalFormValid || !hasPersonalChanges || savingPersonal}
-                    onClick={handleSavePersonal}
-                    className="text-sm"
-                  >
-                    Enregistrer
-                  </Button>
-                </div>
-              </div>
-            )}
-          </Card>
         )}
 
         {/* ── Squelette de chargement ─────────────────────────────────────── */}
@@ -487,10 +277,9 @@ export default function ProfilDeveloppeur() {
               <Card className="sticky top-6 p-6">
                 <div className="flex flex-col items-center text-center">
                   <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-soft text-xl font-bold text-brand">
-                      {initials}
+                    {profile.title ? profile.title.substring(0, 2).toUpperCase() : 'DV'}
                   </div>
-                    <h2 className="mt-4 text-lg font-bold text-ink">{displayName || profile.title}</h2>
-                    <p className="mt-1 text-sm text-muted">{profile.title}</p>
+                  <h2 className="mt-4 text-lg font-bold text-ink">{profile.title}</h2>
                   {profile.city && (
                     <p className="mt-1 flex items-center gap-1 text-sm text-muted">
                       <MapPin className="h-4 w-4" aria-hidden="true" />
@@ -512,12 +301,6 @@ export default function ProfilDeveloppeur() {
                     />
                   </div>
                 </div>
-                <a
-                  href={`#skill-name-${profile.id}`}
-                  className={buttonClasses('primary', 'mt-5 w-full')}
-                >
-                  Ajouter des compétences
-                </a>
               </Card>
             </aside>
 
@@ -635,8 +418,6 @@ export default function ProfilDeveloppeur() {
 
               {/* ── Carte Biographie ──────────────────────────────────────── */}
               <BioCard profileId={profile.id} />
-
-              <DeveloperCareerCard profile={profile} onProfileUpdated={refreshProfile} />
             </div>
           </div>
         )}

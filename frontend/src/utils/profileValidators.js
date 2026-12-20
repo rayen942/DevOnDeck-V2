@@ -15,6 +15,33 @@ export function validateCity(city) {
   return '';
 }
 
+export function validateProfileUrl(value, label) {
+  if (!value || !value.trim()) return '';
+
+  try {
+    const url = new URL(value.trim());
+    const expectedHost = label === 'GitHub' ? 'github.com' : 'linkedin.com';
+    const hostMatches =
+      url.hostname === expectedHost || url.hostname.endsWith(`.${expectedHost}`);
+    if (!['http:', 'https:'].includes(url.protocol) || !hostMatches) {
+      return `Saisissez une URL complète vers un profil ${label}.`;
+    }
+  } catch {
+    return `Saisissez une URL complète vers un profil ${label}.`;
+  }
+  return '';
+}
+
+export function validateExperienceYears(value) {
+  if (value === '' || value === null || value === undefined) return '';
+
+  const years = Number(value);
+  if (!Number.isInteger(years) || years < 0 || years > 60) {
+    return 'Indiquez un nombre entier entre 0 et 60.';
+  }
+  return '';
+}
+
 export function validatePersonName(name, label) {
   if (!name || !name.trim()) {
     return `Le ${label} est obligatoire.`;
