@@ -25,6 +25,7 @@ export default function AppRoutes() {
         path="/developpeur/profil/creation"
         element={<DeveloperRoute><ProfilCreation /></DeveloperRoute>}
       />
+      {/* ST-27 à ST-34 : routes de connexion et d’inscription de l’organisation. */}
       <Route path="/organisation/connexion" element={<LoginOrganisation />} />
       <Route path="/organisation/inscription" element={<SignupOrganisation />} />
       <Route

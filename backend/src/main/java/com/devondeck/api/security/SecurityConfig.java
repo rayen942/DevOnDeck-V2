@@ -60,6 +60,7 @@ public class SecurityConfig {
                                     Map.of("message", "Rôle insuffisant.")
                             );
                         }))
+                // US-04 à US-06 : les routes protégées exigent un rôle porté par le JWT.
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
