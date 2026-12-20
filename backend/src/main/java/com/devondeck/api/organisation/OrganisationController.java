@@ -34,6 +34,7 @@ public class OrganisationController {
                 .body(OrganisationRegistrationResponse.from(organisation));
     }
 
+    // ST-27 à ST-34 : délègue la connexion organisation au service d’authentification.
     @PostMapping("/login")
     public AuthenticationResponse login(@Valid @RequestBody LoginRequest request) {
         return authenticationService.authenticateOrganisation(request);

@@ -13,11 +13,13 @@ public class TokenRevocationService {
         this.revokedTokens = revokedTokens;
     }
 
+    // ST-46 à ST-52 : inscrit le jeton déconnecté jusqu’à son expiration.
     @Transactional
     public void revoke(String tokenId, Instant expiresAt) {
         revokedTokens.save(new RevokedToken(tokenId, expiresAt));
     }
 
+    // ST-46 à ST-52 : permet au filtre de refuser un jeton révoqué.
     @Transactional(readOnly = true)
     public boolean isRevoked(String tokenId) {
         if (tokenId == null || tokenId.isBlank()) {
@@ -26,6 +28,7 @@ public class TokenRevocationService {
         return revokedTokens.existsById(tokenId);
     }
 
+    // ST-46 à ST-52 : purge périodiquement les révocations déjà expirées.
     @Scheduled(fixedRateString = "${app.jwt.revocation-cleanup-ms:3600000}")
     @Transactional
     public void removeExpiredRevocations() {

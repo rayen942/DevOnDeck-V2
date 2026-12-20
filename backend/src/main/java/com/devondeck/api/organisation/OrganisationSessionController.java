@@ -27,6 +27,7 @@ public class OrganisationSessionController {
         this.organisationService = organisationService;
     }
 
+    // ST-35 à ST-45 : retourne le profil associé à l’identité authentifiée.
     @GetMapping("/session")
     public OrganisationSession currentSession(@AuthenticationPrincipal JwtPrincipal principal) {
         if (!"ORGANISATION".equals(principal.role())) {
