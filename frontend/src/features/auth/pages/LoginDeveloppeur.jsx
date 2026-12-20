@@ -22,8 +22,16 @@ export default function LoginDeveloppeur() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const update = (field) => (e) =>
-    setForm((f) => ({ ...f, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+  const update = (field) => (e) => {
+    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    setForm((current) => ({ ...current, [field]: value }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+    setServerError('');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();

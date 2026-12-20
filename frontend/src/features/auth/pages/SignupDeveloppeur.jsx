@@ -77,8 +77,17 @@ export default function SignupDeveloppeur() {
   const [loading, setLoading] = useState(false);
   const [accountCreated, setAccountCreated] = useState(false);
 
-  const update = (field) => (e) =>
-    setForm((f) => ({ ...f, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+  const update = (field) => (e) => {
+    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    setForm((current) => ({ ...current, [field]: value }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next[field];
+      if (field === 'password') delete next.confirmation;
+      return next;
+    });
+    setServerError('');
+  };
 
   const score = passwordScore(form.password);
   const label = passwordLabel(score);
