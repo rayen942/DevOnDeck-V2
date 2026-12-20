@@ -16,15 +16,20 @@ import Logo from '../../shared/components/layout/Logo.jsx';
 import Card from '../../shared/components/ui/Card.jsx';
 import Input from '../../shared/components/ui/Input.jsx';
 import Button, { buttonClasses } from '../../shared/components/ui/Button.jsx';
-import { getCurrentProfileId, getProfile, updateProfile } from '../../services/profileService.js';
-import { getLanguages } from '../../services/profileDetailsService.js';
-import { getSkills } from '../../services/profileDetailsService.js';
-import { getBio } from '../../services/profileDetailsService.js';
-import { validateTitle, validateCity } from '../../utils/profileValidators.js';
-import LanguagesCard from '../../components/profile/LanguagesCard.jsx';
-import SkillsCard from '../../components/profile/SkillsCard.jsx';
-import BioCard from '../../components/profile/BioCard.jsx';
+import {
+  getCurrentProfileId,
+  getProfile,
+  updateProfile,
+} from '../../services/profileService.js';
 
+import { getLanguages, getSkills, getBio } from '../../features/profile/profileApi.js';
+
+import { validateTitle, validateCity } from '../../utils/profileValidators.js';
+
+import LanguageSelector from '../../features/profile/LanguageSelector.jsx';
+import SkillsInput from '../../features/profile/SkillsInput.jsx';
+import BioEditor from '../../features/profile/BioEditor.jsx';
+import DeveloperCareerCard from '../../components/profile/DeveloperCareerCard.jsx';
 // Affiche le profil existant et permet de modifier ses informations générales.
 export default function ProfilDeveloppeur() {
   const [profile, setProfile] = useState(null);
@@ -411,13 +416,18 @@ export default function ProfilDeveloppeur() {
               </Card>
 
               {/* ── Carte Langages ────────────────────────────────────────── */}
-              <LanguagesCard profileId={profile.id} />
+              <LanguageSelector profileId={profile.id} />
 
               {/* ── Carte Compétences ─────────────────────────────────────── */}
-              <SkillsCard profileId={profile.id} />
+              <SkillsInput profileId={profile.id} />
 
               {/* ── Carte Biographie ──────────────────────────────────────── */}
-              <BioCard profileId={profile.id} />
+<BioEditor profileId={profile.id} />
+
+<DeveloperCareerCard
+  profile={profile}
+  onProfileUpdated={loadProfile}
+/>
             </div>
           </div>
         )}

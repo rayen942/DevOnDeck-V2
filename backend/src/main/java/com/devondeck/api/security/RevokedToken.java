@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
+/** ST-46 à ST-52 : conserve l’identifiant d’un jeton révoqué jusqu’à son expiration. */
 @Entity
 @Table(name = "revoked_tokens")
 public class RevokedToken {

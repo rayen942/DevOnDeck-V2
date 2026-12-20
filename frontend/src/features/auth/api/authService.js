@@ -2,6 +2,7 @@ import { clearAuthSession, getAuthSession } from './authSession.js';
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '');
 
+// US-04 à US-06 : centralise les requêtes d’authentification et leurs erreurs HTTP.
 async function postJson(path, payload, fallbackMessage, token) {
   let response;
   try {
@@ -45,6 +46,7 @@ export async function refreshAuthSession() {
 }
 
 export async function logoutAuthSession() {
+  // ST-46 à ST-52 : demande la révocation côté API avant d’effacer les données locales.
   const session = getAuthSession();
   if (!session) {
     clearAuthSession();
@@ -68,6 +70,7 @@ export async function signupDeveloppeur({ prenom, nom, title, city, email, passw
 }
 
 export async function loginOrganisation({ email, password }) {
+  // ST-27 à ST-34 : transmet les identifiants de l’organisation à l’API.
   return postJson('/api/organisations/login', { email, password }, 'Connexion impossible.');
 }
 
@@ -94,6 +97,7 @@ export async function signupOrganisation({
 }
 
 export function persistAuthSession({ token, role }, remember) {
+  // ST-35 à ST-45 : stocke le JWT et le rôle dans le stockage choisi par l’utilisateur.
   if (!token || !role) {
     throw new Error('La réponse de connexion est incomplète.');
   }

@@ -23,7 +23,7 @@ export function clearAuthSession() {
   });
 }
 
-/** Renvoie { token, role } si une session non expirée existe, sinon null. */
+/** ST-35 à ST-45 : renvoie la session si le JWT n’est pas expiré, sinon null. */
 export function getAuthSession() {
   const token = readItem('authToken');
   const role = readItem('authRole');
@@ -39,5 +39,6 @@ export function getAuthSession() {
 }
 
 export function isOrganisationLoggedIn() {
+  // ST-35 à ST-45 : vérifie que la session active porte le rôle organisation.
   return getAuthSession()?.role === 'ORGANISATION';
 }
