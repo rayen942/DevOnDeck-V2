@@ -1,7 +1,5 @@
-package com.devondeck.api.auth;
+package com.devondeck.api.security;
 
-import com.devondeck.api.security.JwtPrincipal;
-import com.devondeck.api.security.TokenRevocationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +16,7 @@ public class LogoutController {
         this.tokenRevocationService = tokenRevocationService;
     }
 
+    // ST-46 à ST-52 : révoque le JWT courant et confirme la déconnexion sans contenu.
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@AuthenticationPrincipal JwtPrincipal principal) {
