@@ -5,7 +5,7 @@ import AuthLayout from '../../../shared/components/layout/AuthLayout.jsx';
 import Input from '../../../shared/components/ui/Input.jsx';
 import PasswordInput from '../../../shared/components/ui/PasswordInput.jsx';
 import Button from '../../../shared/components/ui/Button.jsx';
-import { loginDeveloppeur, persistAuthSession } from '../api/authService.js';
+import { login, persistAuthSession } from '../api/authService.js';
 import { isEmail } from '../../../shared/utils/validators.js';
 
 function validateDeveloperLogin(form) {
@@ -34,7 +34,7 @@ export default function LoginDeveloppeur() {
 
     setLoading(true);
     try {
-      const result = await loginDeveloppeur(form);
+      const result = await login({ ...form, role: 'DEVELOPPEUR' });
       persistAuthSession(result, form.remember);
       setSuccess(true);
     } catch (err) {

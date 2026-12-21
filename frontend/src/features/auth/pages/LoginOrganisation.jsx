@@ -5,7 +5,7 @@ import AuthLayout from '../../../shared/components/layout/AuthLayout.jsx';
 import Input from '../../../shared/components/ui/Input.jsx';
 import PasswordInput from '../../../shared/components/ui/PasswordInput.jsx';
 import Button, { buttonClasses } from '../../../shared/components/ui/Button.jsx';
-import { loginOrganisation, persistAuthSession } from '../api/authService.js';
+import { login, persistAuthSession } from '../api/authService.js';
 import { isEmail } from '../../../shared/utils/validators.js';
 
 export default function LoginOrganisation() {
@@ -38,7 +38,7 @@ export default function LoginOrganisation() {
 
     setLoading(true);
     try {
-      const result = await loginOrganisation(form);
+      const result = await login({ ...form, role: 'ORGANISATION' });
       persistAuthSession(result, form.remember);
       setSuccess(true);
     } catch (err) {

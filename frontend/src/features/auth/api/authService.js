@@ -1,6 +1,6 @@
 import { clearAuthSession, getAuthSession } from './authSession.js';
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '');
+const apiBaseUrl = (import.meta.env?.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '');
 
 // US-04 à US-06 : centralise les requêtes d’authentification et leurs erreurs HTTP.
 async function postJson(path, payload, fallbackMessage, token) {
@@ -57,8 +57,23 @@ export async function logoutAuthSession() {
   clearAuthSession();
 }
 
-export async function loginDeveloppeur({ email, password }) {
-  return postJson('/api/developers/login', { email, password }, 'Connexion impossible.');
+export async function login({ email, password, role }) {
+  const endpoint =
+    role === 'DEVELOPPEUR'
+      ? '/api/developers/login'
+      : role === 'ORGANISATION'
+        ? '/api/organisations/login'
+        : null;
+
+  if (!endpoint) {
+    throw new Error('Rôle de connexion invalide.');
+  }
+
+  return postJson(endpoint, { email, password }, 'Connexion impossible.');
+}
+
+export async function loginDeveloppeur(credentials) {
+  return login({ ...credentials, role: 'DEVELOPPEUR' });
 }
 
 export async function signupDeveloppeur({ prenom, nom, title, city, email, password, terms }) {
@@ -69,9 +84,9 @@ export async function signupDeveloppeur({ prenom, nom, title, city, email, passw
   );
 }
 
-export async function loginOrganisation({ email, password }) {
+export async function loginOrganisation(credentials) {
   // ST-27 à ST-34 : transmet les identifiants de l’organisation à l’API.
-  return postJson('/api/organisations/login', { email, password }, 'Connexion impossible.');
+  return login({ ...credentials, role: 'ORGANISATION' });
 }
 
 export async function signupOrganisation({
