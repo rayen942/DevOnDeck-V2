@@ -1,136 +1,69 @@
-# DevOnDeck
+# DevOnDeck – Application mobile (Flutter)
 
-DevOnDeck est une plateforme de profils développeur et de publication d'offres d'emploi. Le projet comprend une interface React et une API Spring Boot connectée à PostgreSQL.
+Application Android (Flutter) **indépendante de la partie web** : elle vit dans son propre dossier `mobile/` et ne dépend pas de `frontend/`. Elle utilise la même API Spring Boot (`backend/`) que le site web, **sans aucune modification du backend**.
 
 ## Fonctionnalités
 
-- Inscription et connexion des développeurs et des organisations.
-- Profils développeur avec biographie, langages, compétences, liens professionnels et CV.
-- Consultation et modification du profil d'une organisation.
-- Publication, modification et suppression d'offres par les organisations.
-- Authentification par jeton JWT et contrôle des accès.
+| User story | Écran / code |
+|---|---|
+| **US 1** – Inscription développeur | `lib/screens/signup_developer_screen.dart` → `POST /api/developers/register` |
+| **US 2** – Inscription organisation | `lib/screens/signup_organisation_screen.dart` → `POST /api/organisations/register` |
+| **US 3** – Connexion JWT (développeur / organisation) | `lib/screens/login_screen.dart`, `lib/auth/` → `POST /api/developers/login` ou `/api/organisations/login` |
+| **US 4** – Déconnexion | bouton dans `lib/screens/home_screens.dart`, `lib/auth/auth_controller.dart` → `POST /api/auth/logout` |
 
-## Prérequis
+## Organisation du code
 
-- Node.js et npm.
-- Java 17 ou version supérieure et Maven.
-- PostgreSQL.
+- `lib/core/` : client HTTP (`api_client.dart`, jeton Bearer, gestion des erreurs), validation (`validators.dart`), lecture du JWT (`jwt.dart`), URL de l'API (`config.dart`).
+- `lib/auth/` : service d'authentification (`auth_service.dart`), stockage sécurisé du jeton avec `flutter_secure_storage` (`token_storage.dart`), état de la session (`auth_controller.dart`).
+- `lib/screens/` : connexion, inscriptions, espaces développeur et organisation.
+- `lib/app.dart` : navigation protégée et redirection selon le rôle.
+- `test/` : tests automatisés (validation, service API, session JWT, écrans).
+- `TESTS_EMULATEUR.md` : scénarios de test manuels sur émulateur Android.
 
-## Démarrage
+## Lancer l'application
 
-### 1. Créer la base de données
+Prérequis : [Flutter](https://docs.flutter.dev/get-started/install) (avec Android Studio, le SDK Android et un émulateur), et le backend démarré (voir le `README.md` à la racine).
 
-Démarrer PostgreSQL, puis créer la base `DevonDeck` :
+**Méthode rapide (Windows)** : dans un terminal ouvert dans le dossier `mobile` (jamais par double-clic), lancez le script qui fait les étapes 1 à 3 ci-dessous automatiquement :
 
-```sh
-psql -U postgres -c 'CREATE DATABASE "DevonDeck";'
-```
+    powershell -ExecutionPolicy Bypass -File .\setup_android.ps1 -Flutter "C:\chemin\vers\flutter\bin\flutter.bat"
 
-Flyway applique automatiquement les migrations au démarrage de l'API.
+(si la commande `flutter` est dans le PATH, l'option `-Flutter` est inutile). Sinon, suivez les étapes manuelles :
 
-### 2. Démarrer l'API
+1. **Générer les fichiers Android** (une seule fois, depuis le dossier `mobile`) :
 
-Dans un terminal, depuis la racine du projet :
+       cd mobile
+       flutter create --platforms=android --org com.devondeck --project-name devondeck_mobile .
 
-```sh
-cd backend
-mvn spring-boot:run
-```
+   Cette commande ajoute le dossier `android/` sans écraser `lib/` ni `pubspec.yaml`. Si elle crée `test/widget_test.dart`, supprimez ce fichier (il appartient à l'exemple « compteur » de Flutter).
 
-L'API utilise par défaut `jdbc:postgresql://localhost:5432/DevonDeck`.
+2. **Autoriser le réseau** dans `android/app/src/main/AndroidManifest.xml` :
+   - ajouter, juste avant la balise `<application` :
 
-### 3. Démarrer l'interface web
+         <uses-permission android:name="android.permission.INTERNET"/>
 
-Dans un autre terminal, depuis la racine du projet :
+   - ajouter dans la balise `<application` l'attribut (HTTP non chiffré, réservé au développement) :
 
-```sh
-cd frontend
-npm install
-npm run dev
-```
+         android:usesCleartextTraffic="true"
 
-Vite démarre par défaut sur `http://localhost:5173`; l'API est disponible sur `http://localhost:8080`.
+3. **Installer les dépendances et vérifier le code** :
 
-## Configuration
+       flutter pub get
+       flutter analyze
+       flutter test
 
-Le backend accepte les variables d'environnement suivantes :
+4. **Démarrer le backend** (`cd backend` puis `mvn spring-boot:run`), puis **lancer l'application** sur l'émulateur :
 
-| Variable | Utilisation |
-| --- | --- |
-| `DB_URL` | URL JDBC PostgreSQL. |
-| `DB_USERNAME` | Nom d'utilisateur PostgreSQL. |
-| `DB_PASSWORD` | Mot de passe PostgreSQL. |
-| `JWT_SECRET` | Clé JWT encodée en Base64; au moins 32 octets une fois décodée. |
-| `JWT_EXPIRATION_SECONDS` | Durée de validité du jeton en secondes (3600 par défaut). |
-| `FRONTEND_ORIGIN` | Origine autorisée par CORS (`http://localhost:5173` par défaut). |
+       flutter run
 
-Ne placez pas de mots de passe ni de clés de production dans le dépôt. Remplacez la clé JWT de développement avant tout déploiement.
+L'émulateur Android voit le `localhost` de l'ordinateur à l'adresse `10.0.2.2` : c'est l'URL utilisée par défaut (`http://10.0.2.2:8080`). Pour un téléphone réel (même réseau Wi-Fi que l'ordinateur) ou une autre URL :
 
-Pour le frontend, `VITE_API_BASE_URL` permet de configurer l'URL de l'API (par défaut `http://localhost:8080`). Un exemple de configuration est disponible dans `frontend/.env.example`.
+    flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8080
 
-## Routes de l'application
+## Sécurité
 
-| Route | Fonction |
-| --- | --- |
-| `/` | Accueil |
-| `/developpeur/connexion` | Connexion développeur |
-| `/developpeur/inscription` | Inscription développeur |
-| `/developpeur/profil` | Profil développeur connecté |
-| `/developpeur/profil/creation` | Création du profil développeur |
-| `/organisation/connexion` | Connexion organisation |
-| `/organisation/inscription` | Inscription organisation |
-| `/organisation/offres` | Gestion des offres par l'organisation connectée |
-
-## Principaux endpoints de l'API
-
-Toutes les routes protégées nécessitent un jeton Bearer dans l'en-tête `Authorization`.
-
-### Authentification et comptes
-
-- `POST /api/developers/register` et `POST /api/developers/login`
-- `GET /api/developers/me` et `PUT /api/developers/me`
-- `POST /api/organisations/register` et `POST /api/organisations/login`
-- `GET /api/organisation/session` et `PUT /api/organisation/session`
-- `GET /api/auth/me` et `POST /api/auth/logout`
-
-### Profils développeur
-
-- `/api/profiles` : création et consultation/modification du profil.
-- `/api/profiles/{id}/bio` : consultation et mise à jour de la biographie.
-- `/api/profiles/{id}/languages` : consultation et mise à jour des langages.
-- `/api/profiles/{id}/skills` : consultation, ajout et suppression des compétences.
-- `/api/profiles/{id}/cv` : ajout, téléchargement et suppression du CV PDF.
-
-### Offres d'emploi
-
-Les routes `/api/organisation/offres` sont réservées à l'organisation connectée :
-
-- `GET` : lister ses offres.
-- `POST` : publier une offre. Le titre, la description et les compétences sont requis; la ville et le secteur sont facultatifs.
-- `PUT /api/organisation/offres/{id}` : modifier une offre.
-- `DELETE /api/organisation/offres/{id}` : supprimer une offre.
-
-## Tests et build
-
-Tests backend :
-
-```sh
-cd backend
-mvn test
-```
-
-Build frontend :
-
-```sh
-cd frontend
-npm run build
-```
-
-## Structure du projet
-
-- `frontend/src/features/` : fonctionnalités d'authentification, d'accueil et d'offres.
-- `frontend/src/pages/` : pages de profil développeur.
-- `frontend/src/shared/` : composants, données et styles partagés.
-- `backend/src/main/java/com/devondeck/api/` : contrôleurs, services et modèles de l'API.
-- `backend/src/main/resources/db/migration/` : migrations de base de données Flyway.
-- `backend/src/test/` : tests backend.
+- Le jeton JWT est stocké dans le stockage chiffré de l'appareil (`flutter_secure_storage`), jamais en clair.
+- Chaque requête protégée envoie `Authorization: Bearer <jeton>`.
+- Au démarrage, un jeton expiré est supprimé et l'utilisateur revient à la page d'accueil. Si le serveur répond 401 (jeton expiré ou révoqué), la session est fermée automatiquement.
+- À la déconnexion, le jeton est révoqué côté serveur (`POST /api/auth/logout`) puis supprimé de l'appareil ; si le serveur est injoignable, la déconnexion locale a quand même lieu.
+- `usesCleartextTraffic` n'est destiné qu'au développement : en production, utilisez une API en HTTPS et retirez cet attribut.
