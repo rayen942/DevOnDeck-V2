@@ -20,6 +20,7 @@ import Select from '../../shared/components/ui/Select.jsx';
 import Button from '../../shared/components/ui/Button.jsx';
 import DeveloperCard from '../../components/developers/DeveloperCard.jsx';
 import DeveloperFiltersPanel from '../../components/developers/DeveloperFiltersPanel.jsx';
+import ContactDeveloperDialog from '../../features/messages/components/ContactDeveloperDialog.jsx';
 import { fetchAvailableDevelopers } from '../../services/developerDirectoryService.js';
 import { listOffres } from '../../features/offres/api/offresService.js';
 
@@ -45,6 +46,7 @@ function parseSortParam(value) {
 
 export default function DeveloppeursDisponibles() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedDeveloper, setSelectedDeveloper] = useState(null);
 
   const [searchInput, setSearchInput] = useState(() => searchParams.get('q') ?? '');
   const [selectedLanguages, setSelectedLanguages] = useState(() =>
@@ -463,6 +465,7 @@ export default function DeveloppeursDisponibles() {
                     <DeveloperCard
                       key={developer.profileId ?? developer.developerId}
                       developer={developer}
+                      onContact={setSelectedDeveloper}
                     />
                   ))}
                 </div>
@@ -502,6 +505,10 @@ export default function DeveloppeursDisponibles() {
         </div>
       </main>
 
+      <ContactDeveloperDialog
+        developer={selectedDeveloper}
+        onClose={() => setSelectedDeveloper(null)}
+      />
       <Footer />
     </div>
   );

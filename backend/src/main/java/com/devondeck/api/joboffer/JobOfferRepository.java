@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface JobOfferRepository extends JpaRepository<JobOffer, Long> {
     List<JobOffer> findByOrganisationIdOrderByCreatedAtDescIdDesc(Long organisationId);
+    List<JobOffer> findAllByOrderByCreatedAtDescIdDesc();
 
     Optional<JobOffer> findByIdAndOrganisationId(Long id, Long organisationId);
+
+    long countByOrganisationId(Long organisationId);
 }

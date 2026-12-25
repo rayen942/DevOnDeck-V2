@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 public interface SkillRepository extends JpaRepository<Skill, Long> {
     List<Skill> findByProfileId(Long profileId);
     boolean existsByProfileIdAndNameIgnoreCase(Long profileId, String name);
+    long countByProfileId(Long profileId);
 
     @Query("""
             SELECT new com.devondeck.api.developer.dto.SkillItem(
