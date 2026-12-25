@@ -1,8 +1,9 @@
-import { Briefcase, Code2, MapPin, User } from 'lucide-react';
+import { Briefcase, Code2, Mail, MapPin, User } from 'lucide-react';
 import Card from '../../shared/components/ui/Card.jsx';
+import Button from '../../shared/components/ui/Button.jsx';
 import MatchBadge from './MatchBadge.jsx';
 
-export default function DeveloperCard({ developer }) {
+export default function DeveloperCard({ developer, onContact }) {
   const fullName = [developer?.prenom, developer?.nom].filter(Boolean).join(' ').trim();
   const languages = Array.isArray(developer?.languages) ? developer.languages : [];
   const hasMatchPercent = typeof developer?.matchPercent === 'number';
@@ -66,6 +67,17 @@ export default function DeveloperCard({ developer }) {
           </div>
         ) : (
           <p className="text-xs italic text-muted">Aucun langage renseigné</p>
+        )}
+        {onContact && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onContact(developer)}
+            className="mt-5 w-full !px-4 !py-2 !text-sm"
+          >
+            <Mail className="h-4 w-4" aria-hidden="true" />
+            Contacter le candidat
+          </Button>
         )}
       </div>
     </Card>

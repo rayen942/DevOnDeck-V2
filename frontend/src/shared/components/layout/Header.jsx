@@ -58,6 +58,12 @@ export default function Header() {
           {isOrganisation && (
             <>
               <Link
+                to="/organisation/dashboard"
+                className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
+              >
+                Tableau de bord
+              </Link>
+              <Link
                 to="/organisation/developpeurs"
                 className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
               >
@@ -72,10 +78,28 @@ export default function Header() {
           {isDeveloper && (
             <>
               <Link
+                to="/developpeur/dashboard"
+                className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
+              >
+                Tableau de bord
+              </Link>
+              <Link
                 to="/developpeur/profil"
                 className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
               >
                 Mon Profil
+              </Link>
+              <Link
+                to="/developpeur/messages"
+                className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
+              >
+                Messages
+              </Link>
+              <Link
+                to="/developpeur/candidatures"
+                className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
+              >
+                Candidatures
               </Link>
               <LogoutButton className={buttonClasses('outline', '!px-5 !py-2 !text-sm')} />
             </>
@@ -135,6 +159,13 @@ export default function Header() {
             {isOrganisation && (
               <>
                 <Link
+                  to="/organisation/dashboard"
+                  onClick={() => setOpen(false)}
+                  className={buttonClasses('outline', '!text-brand')}
+                >
+                  Tableau de bord
+                </Link>
+                <Link
                   to="/organisation/developpeurs"
                   onClick={() => setOpen(false)}
                   className={buttonClasses('outline', '!text-brand')}
@@ -153,11 +184,32 @@ export default function Header() {
             {isDeveloper && (
               <>
                 <Link
+                  to="/developpeur/dashboard"
+                  onClick={() => setOpen(false)}
+                  className={buttonClasses('outline', '!text-brand')}
+                >
+                  Tableau de bord
+                </Link>
+                <Link
                   to="/developpeur/profil"
                   onClick={() => setOpen(false)}
                   className={buttonClasses('outline', '!text-brand')}
                 >
                   Mon Profil Développeur
+                </Link>
+                <Link
+                  to="/developpeur/messages"
+                  onClick={() => setOpen(false)}
+                  className={buttonClasses('outline', '!text-brand')}
+                >
+                  Messages et notifications
+                </Link>
+                <Link
+                  to="/developpeur/candidatures"
+                  onClick={() => setOpen(false)}
+                  className={buttonClasses('outline', '!text-brand')}
+                >
+                  Mes candidatures
                 </Link>
                 <LogoutButton
                   className={buttonClasses('outline', 'w-full')}

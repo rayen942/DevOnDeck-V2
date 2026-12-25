@@ -1,5 +1,7 @@
 package com.devondeck.api.joboffer;
 
+import com.devondeck.api.organisation.OrganisationRepository;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -10,9 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class JobOfferService {
     private final JobOfferRepository offers;
+    private final OrganisationRepository organisations;
 
-    public JobOfferService(JobOfferRepository offers) {
+    public JobOfferService(JobOfferRepository offers, OrganisationRepository organisations) {
         this.offers = offers;
+        this.organisations = organisations;
     }
 
     /** US-12 : publier une offre. */
@@ -34,6 +38,40 @@ public class JobOfferService {
     public List<JobOfferResponse> listForOrganisation(Long organisationId) {
         return offers.findByOrganisationIdOrderByCreatedAtDescIdDesc(organisationId).stream()
                 .map(JobOfferResponse::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<DeveloperJobOfferResponse> listForDevelopers() {
+        List<JobOffer> allOffers = offers.findAllByOrderByCreatedAtDescIdDesc();
+        List<Long> organisationIds = allOffers.stream()
+                .map(JobOffer::getOrganisationId)
+                .distinct()
+                .toList();
+        Map<Long, String> organisationNames = new HashMap<>();
+        for (var organisation : organisations.findAllById(organisationIds)) {
+            organisationNames.put(organisation.getId(), organisation.getRaisonSociale());
+        }
+
+        return allOffers.stream()
+                .map(offer -> {
+                    String organisationName = organisationNames.get(offer.getOrganisationId());
+                    if (organisationName == null) {
+                        throw new IllegalStateException(
+                                "L’organisation de l’offre " + offer.getId() + " est introuvable."
+                        );
+                    }
+                    return new DeveloperJobOfferResponse(
+                            offer.getId(),
+                            offer.getTitle(),
+                            offer.getDescription(),
+                            offer.getSecteur(),
+                            offer.getVille(),
+                            List.copyOf(offer.getSkills()),
+                            offer.getCreatedAt(),
+                            organisationName
+                    );
+                })
                 .toList();
     }
 
