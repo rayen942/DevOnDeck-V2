@@ -15,7 +15,6 @@ public class JobApplicationService {
     private final JobApplicationRepository applications;
     private final JobOfferRepository offers;
     private final OrganisationRepository organisations;
-
     public JobApplicationService(
             JobApplicationRepository applications,
             JobOfferRepository offers,
@@ -34,6 +33,11 @@ public class JobApplicationService {
     @Transactional(readOnly = true)
     public List<OrganisationApplicationResponse> listForOrganisation(Long organisationId) {
         return applications.findResponsesByOrganisationId(organisationId);
+    }
+
+    @Transactional(readOnly = true)
+    public long countPendingForOrganisation(Long organisationId) {
+        return applications.countPendingByOrganisationId(organisationId);
     }
 
     @Transactional

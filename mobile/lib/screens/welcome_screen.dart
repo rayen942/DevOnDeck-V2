@@ -34,7 +34,8 @@ class WelcomeScreen extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(0, 40),
                 padding: const EdgeInsets.symmetric(horizontal: 18),
-                textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                textStyle:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
               child: const Text('Se connecter'),
             ),
@@ -53,14 +54,18 @@ class WelcomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Hero(
-                  onDeveloper: () => _open(context, SignupDeveloperScreen(deps: deps)),
-                  onOrganisation: () => _open(context, SignupOrganisationScreen(deps: deps)),
+                  onDeveloper: () =>
+                      _open(context, SignupDeveloperScreen(deps: deps)),
+                  onOrganisation: () =>
+                      _open(context, SignupOrganisationScreen(deps: deps)),
                 ),
                 const _Benefits(),
                 const _Steps(),
                 _CallToAction(
-                  onDeveloper: () => _open(context, SignupDeveloperScreen(deps: deps)),
-                  onOrganisation: () => _open(context, SignupOrganisationScreen(deps: deps)),
+                  onDeveloper: () =>
+                      _open(context, SignupDeveloperScreen(deps: deps)),
+                  onOrganisation: () =>
+                      _open(context, SignupOrganisationScreen(deps: deps)),
                 ),
                 const _Footer(),
               ],
@@ -81,7 +86,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
+      padding: const EdgeInsets.fromLTRB(20, 64, 20, 64),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -99,11 +104,19 @@ class _Hero extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(999),
-                boxShadow: const [BoxShadow(color: Color(0x0F000000), blurRadius: 2, offset: Offset(0, 1))],
+                boxShadow: const [
+                  BoxShadow(
+                      color: Color(0x0F000000),
+                      blurRadius: 2,
+                      offset: Offset(0, 1))
+                ],
               ),
               child: const Text(
                 'Web et mobile',
-                style: TextStyle(color: brandColor, fontSize: 14, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                    color: brandColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -111,28 +124,32 @@ class _Hero extends StatelessWidget {
           const Text(
             'Trouvez les développeurs qui correspondent à vos besoins, ou l’opportunité qui vous correspond.',
             style: TextStyle(
-              fontSize: 30,
+              fontSize: 36,
               fontWeight: FontWeight.w800,
-              height: 1.2,
+              height: 1.25,
               letterSpacing: -0.5,
               color: inkColor,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           const Text(
             'DevOnDeck met en relation développeurs et organisations selon leurs compétences '
             'techniques, avec un pourcentage de correspondance calculé automatiquement.',
-            style: TextStyle(fontSize: 16, height: 1.5, color: mutedColor),
+            style: TextStyle(fontSize: 18, height: 1.625, color: mutedColor),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
           FilledButton(
             key: const Key('welcome-dev'),
             onPressed: onDeveloper,
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Je suis développeur'),
+                Flexible(
+                  child: Text(
+                    'Je suis développeur',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 SizedBox(width: 8),
                 Icon(Icons.arrow_forward, size: 20),
               ],
@@ -144,7 +161,7 @@ class _Hero extends StatelessWidget {
             onPressed: onOrganisation,
             child: const Text('Je suis une organisation'),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 48),
           const _ProfilePreview(),
         ],
       ),
@@ -159,11 +176,41 @@ class _ProfilePreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const skills = [
-      ('React', Icons.code, Color(0xFFF0F9FF), Color(0xFFBAE6FD), Color(0xFF0369A1)),
-      ('Spring Boot', Icons.dns_outlined, Color(0xFFECFDF5), Color(0xFFA7F3D0), Color(0xFF065F46)),
-      ('PostgreSQL', Icons.storage_outlined, Color(0xFFEEF2FF), Color(0xFFC7D2FE), Color(0xFF4338CA)),
-      ('Flutter', Icons.smartphone, Color(0xFFECFEFF), Color(0xFFA5F3FC), Color(0xFF155E75)),
-      ('Java', Icons.coffee_outlined, Color(0xFFFFFBEB), Color(0xFFFDE68A), Color(0xFF92400E)),
+      (
+        'React',
+        Icons.code,
+        Color(0xFFF0F9FF),
+        Color(0xFFBAE6FD),
+        Color(0xFF0369A1)
+      ),
+      (
+        'Spring Boot',
+        Icons.dns_outlined,
+        Color(0xFFECFDF5),
+        Color(0xFFA7F3D0),
+        Color(0xFF065F46)
+      ),
+      (
+        'PostgreSQL',
+        Icons.storage_outlined,
+        Color(0xFFEEF2FF),
+        Color(0xFFC7D2FE),
+        Color(0xFF4338CA)
+      ),
+      (
+        'Flutter',
+        Icons.smartphone,
+        Color(0xFFECFEFF),
+        Color(0xFFA5F3FC),
+        Color(0xFF155E75)
+      ),
+      (
+        'Java',
+        Icons.coffee_outlined,
+        Color(0xFFFFFBEB),
+        Color(0xFFFDE68A),
+        Color(0xFF92400E)
+      ),
     ];
     return Center(
       child: ConstrainedBox(
@@ -196,21 +243,27 @@ class _ProfilePreview extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0x33FFFFFF)),
                           ),
-                          child: const Icon(Icons.code, color: Colors.white, size: 16),
+                          child: const Icon(Icons.code,
+                              color: Colors.white, size: 16),
                         ),
                         const SizedBox(width: 10),
-                        const Text(
-                          'DevOnDeck',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.4,
+                        const Flexible(
+                          child: Text(
+                            'DevOnDeck',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.4,
+                            ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color: const Color(0x1AFFFFFF),
                             borderRadius: BorderRadius.circular(999),
@@ -241,22 +294,26 @@ class _ProfilePreview extends StatelessWidget {
                               height: 48,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: Colors.white, width: 3),
+                                border:
+                                    Border.all(color: Colors.white, width: 3),
                                 gradient: const LinearGradient(
                                   colors: [brandColor, Color(0xFF48B4E8)],
                                 ),
                               ),
-                              child: const Icon(Icons.code, color: Colors.white, size: 20),
+                              child: const Icon(Icons.code,
+                                  color: Colors.white, size: 20),
                             ),
                             const SizedBox(width: 12),
                             const Expanded(
                               child: Text(
                                 'Développeur Full Stack',
-                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                                style: TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.w800),
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFECFDF5),
                                 borderRadius: BorderRadius.circular(999),
@@ -264,7 +321,9 @@ class _ProfilePreview extends StatelessWidget {
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  CircleAvatar(radius: 3, backgroundColor: Color(0xFF10B981)),
+                                  CircleAvatar(
+                                      radius: 3,
+                                      backgroundColor: Color(0xFF10B981)),
                                   SizedBox(width: 6),
                                   Text(
                                     'Disponible',
@@ -286,7 +345,8 @@ class _ProfilePreview extends StatelessWidget {
                           children: [
                             for (final (name, icon, bg, border, fg) in skills)
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: bg,
                                   borderRadius: BorderRadius.circular(999),
@@ -323,7 +383,8 @@ class _ProfilePreview extends StatelessWidget {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.percent, size: 16, color: brandColor),
+                                  const Icon(Icons.percent,
+                                      size: 16, color: brandColor),
                                   const SizedBox(width: 6),
                                   const Expanded(
                                     child: Text(
@@ -336,7 +397,8 @@ class _ProfilePreview extends StatelessWidget {
                                     ),
                                   ),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 2),
                                     decoration: BoxDecoration(
                                       color: brandSoft,
                                       borderRadius: BorderRadius.circular(999),
@@ -410,38 +472,43 @@ class _Benefits extends StatelessWidget {
       ),
     ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 40, 20, 40),
+      padding: const EdgeInsets.fromLTRB(20, 80, 20, 80),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Pourquoi DevOnDeck ?',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+            style: TextStyle(
+                fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.4),
           ),
           const SizedBox(height: 8),
           const Text(
             'Une plateforme dédiée aux profils techniques, plutôt que des CV lus un par un.',
-            style: TextStyle(fontSize: 16, color: mutedColor),
+            style: TextStyle(fontSize: 18, color: mutedColor),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 40),
           for (final (icon, title, text) in items) ...[
             SizedBox(
               width: double.infinity,
               child: AppCard(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(28),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     IconBadge(icon),
                     const SizedBox(height: 16),
-                    Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                    Text(title,
+                        style: const TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
-                    Text(text, style: const TextStyle(fontSize: 15, height: 1.5, color: mutedColor)),
+                    Text(text,
+                        style: const TextStyle(
+                            fontSize: 16, height: 1.625, color: mutedColor)),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
           ],
         ],
       ),
@@ -455,21 +522,34 @@ class _Steps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const steps = [
-      (Icons.person_add_alt_1, 'Créez votre profil', 'Inscrivez-vous et renseignez vos langages, compétences et biographie.'),
-      (Icons.search, 'Soyez repéré', 'Les organisations recherchent et filtrent les développeurs par compétences.'),
-      (Icons.layers_outlined, 'Valorisez vos compétences', 'Présentez clairement vos langages, frameworks et bibliothèques.'),
+      (
+        Icons.person_add_alt_1,
+        'Créez votre profil',
+        'Inscrivez-vous et renseignez vos langages, compétences et biographie.'
+      ),
+      (
+        Icons.search,
+        'Soyez repéré',
+        'Les organisations recherchent et filtrent les développeurs par compétences.'
+      ),
+      (
+        Icons.layers_outlined,
+        'Valorisez vos compétences',
+        'Présentez clairement vos langages, frameworks et bibliothèques.'
+      ),
     ];
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(20, 40, 20, 40),
+      padding: const EdgeInsets.fromLTRB(20, 80, 20, 80),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Comment ça marche',
-            style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+            style: TextStyle(
+                fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.4),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 40),
           for (var i = 0; i < steps.length; i++) ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -478,7 +558,8 @@ class _Steps extends StatelessWidget {
                   width: 40,
                   height: 40,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(color: brandColor, shape: BoxShape.circle),
+                  decoration: const BoxDecoration(
+                      color: brandColor, shape: BoxShape.circle),
                   child: Text(
                     '${i + 1}',
                     style: const TextStyle(
@@ -500,7 +581,8 @@ class _Steps extends StatelessWidget {
                           Expanded(
                             child: Text(
                               steps[i].$2,
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                              style: const TextStyle(
+                                  fontSize: 20, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ],
@@ -508,14 +590,15 @@ class _Steps extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         steps[i].$3,
-                        style: const TextStyle(fontSize: 15, height: 1.5, color: mutedColor),
+                        style: const TextStyle(
+                            fontSize: 16, height: 1.625, color: mutedColor),
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            if (i < steps.length - 1) const SizedBox(height: 24),
+            if (i < steps.length - 1) const SizedBox(height: 32),
           ],
         ],
       ),
@@ -524,7 +607,8 @@ class _Steps extends StatelessWidget {
 }
 
 class _CallToAction extends StatelessWidget {
-  const _CallToAction({required this.onDeveloper, required this.onOrganisation});
+  const _CallToAction(
+      {required this.onDeveloper, required this.onOrganisation});
 
   final VoidCallback onDeveloper;
   final VoidCallback onOrganisation;
@@ -532,9 +616,9 @@ class _CallToAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(16, 80, 16, 80),
       child: Container(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(40),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           gradient: const LinearGradient(
@@ -549,15 +633,19 @@ class _CallToAction extends StatelessWidget {
             const Text(
               'Prêt à démarrer avec DevOnDeck ?',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             const Text(
               'Créez votre profil développeur ou votre espace organisation en quelques minutes.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0xD9FFFFFF), fontSize: 16, height: 1.5),
+              style: TextStyle(
+                  color: Color(0xD9FFFFFF), fontSize: 18, height: 1.5),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
             FilledButton(
               onPressed: onDeveloper,
               style: FilledButton.styleFrom(

@@ -85,4 +85,43 @@ class Validators {
     }
     return null;
   }
+
+  static String? personName(String? value, String label) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Le $label est obligatoire.';
+    }
+    if (value.trim().length > 100) {
+      return 'Le $label ne peut pas dépasser 100 caractères.';
+    }
+    return null;
+  }
+
+  static String? socialProfileUrl(String? value, String platform) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    if (trimmed.length > 2048) {
+      return 'L’URL $platform ne doit pas dépasser 2048 caractères.';
+    }
+    final uri = Uri.tryParse(trimmed);
+    final host = uri?.host.toLowerCase() ?? '';
+    final expectedHost = platform.toLowerCase() == 'github'
+        ? 'github.com'
+        : 'linkedin.com';
+    if (uri == null ||
+        !{'http', 'https'}.contains(uri.scheme.toLowerCase()) ||
+        (host != expectedHost && !host.endsWith('.$expectedHost'))) {
+      return 'Saisissez une URL complète vers un profil $platform.';
+    }
+    return null;
+  }
+
+  static String? experienceYears(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    final years = int.tryParse(trimmed);
+    if (years == null || years < 0 || years > 60) {
+      return 'Indiquez un nombre entier entre 0 et 60.';
+    }
+    return null;
+  }
 }

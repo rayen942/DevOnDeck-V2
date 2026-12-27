@@ -62,26 +62,7 @@ export default function DeveloperDashboard() {
 
         {!loading && !error && stats && (
           <>
-            <Card className="mt-8 p-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h2 className="text-xl font-bold">
-                    {stats.firstName} {stats.lastName}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">{stats.email}</p>
-                  <p className="mt-3 text-sm font-semibold text-brand">
-                    {stats.title || 'Titre professionnel à renseigner'}
-                  </p>
-                  {stats.city && <p className="mt-1 text-sm text-muted">{stats.city}</p>}
-                </div>
-                <Link to="/developpeur/profil" className={buttonClasses('outline')}>
-                  Consulter et modifier mon profil
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </Card>
-
-            <section aria-label="Statistiques de mon compte" className="mt-5 grid gap-5 md:grid-cols-2">
+            <section aria-label="Statistiques de mon compte" className="mt-8 grid gap-5 md:grid-cols-2">
               <Card className="p-6">
                 <div className="flex items-center justify-between gap-4">
                   <div>

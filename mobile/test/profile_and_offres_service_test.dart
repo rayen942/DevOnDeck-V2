@@ -38,6 +38,9 @@ void main() {
         profileId: created.id,
         title: ' Développeuse Flutter ',
         city: ' Tunis ',
+        githubUrl: 'https://github.com/dev',
+        linkedinUrl: 'https://www.linkedin.com/in/dev',
+        experienceYears: 4,
       );
 
       expect(calls.map((request) => '${request.method} ${request.url.path}'), [
@@ -54,6 +57,107 @@ void main() {
       });
       expect(updated.title, 'Développeuse Flutter');
       expect(updated.city, 'Tunis');
+      expect(jsonDecode(calls[1].body), {
+        'title': 'Développeuse Flutter',
+        'city': 'Tunis',
+        'githubUrl': 'https://github.com/dev',
+        'linkedinUrl': 'https://www.linkedin.com/in/dev',
+        'experienceYears': 4,
+      });
+    });
+
+    test('modifie les informations personnelles via le contrat Web', () async {
+      http.Request? updateRequest;
+      final deps = buildDeps((request) async {
+        updateRequest = request;
+        return jsonResponse({
+          'id': 4,
+          'profileId': 8,
+          'prenom': 'Ada',
+          'nom': 'Lovelace',
+          'email': 'ada@example.com',
+        }, 200);
+      });
+      deps.api.token = fakeJwt(expiry: inOneHour());
+      final service = DeveloperProfileService(deps.api);
+
+      final account = await service.updateAccount(
+        prenom: ' Ada ',
+        nom: ' Lovelace ',
+      );
+
+      expect(updateRequest!.url.path, '/api/developers/me');
+      expect(jsonDecode(updateRequest!.body), {
+        'prenom': 'Ada',
+        'nom': 'Lovelace',
+      });
+      expect(account.prenom, 'Ada');
+      expect(account.nom, 'Lovelace');
+      expect(account.email, 'ada@example.com');
+    });
+
+    test('téléverse, télécharge et supprime le CV via les endpoints binaires',
+        () async {
+      final calls = <http.Request>[];
+      final bytes = utf8.encode('%PDF-1.7');
+      final deps = buildDeps((request) async {
+        calls.add(request);
+        if (request.method == 'PUT') {
+          return jsonResponse(
+              {'fileName': 'cv.pdf', 'sizeBytes': bytes.length}, 200);
+        }
+        if (request.method == 'GET') {
+          return http.Response.bytes(
+            bytes,
+            200,
+            headers: {
+              'content-type': 'application/pdf',
+              'content-disposition':
+                  "attachment; filename=\"CV.pdf\"; filename*=UTF-8''CV%20r%C3%A9sum%C3%A9.pdf",
+            },
+          );
+        }
+        return http.Response('', 204);
+      });
+      deps.api.token = fakeJwt(expiry: inOneHour());
+      final service = DeveloperProfileService(deps.api);
+
+      final uploadedName = await service.uploadProfileCv(
+        8,
+        fileName: 'cv.pdf',
+        bytes: bytes,
+      );
+      final downloaded = await service.downloadProfileCv(8);
+      await service.deleteProfileCv(8);
+
+      expect(uploadedName, 'cv.pdf');
+      expect(calls[0].method, 'PUT');
+      expect(calls[0].url.path, '/api/profiles/8/cv');
+      expect(calls[0].url.queryParameters['fileName'], 'cv.pdf');
+      expect(calls[0].headers['content-type'], 'application/pdf');
+      expect(calls[0].bodyBytes, bytes);
+      expect(downloaded.fileName, 'CV résumé.pdf');
+      expect(downloaded.bytes, bytes);
+      expect(calls.map((request) => request.method), ['PUT', 'GET', 'DELETE']);
+    });
+
+    test('refuse un CV qui n’est pas un PDF sans appeler l’API', () async {
+      final deps =
+          buildDeps((request) async => throw StateError('aucun appel attendu'));
+      deps.api.token = fakeJwt(expiry: inOneHour());
+
+      await expectLater(
+        DeveloperProfileService(deps.api).uploadProfileCv(
+          8,
+          fileName: 'cv.pdf',
+          bytes: utf8.encode('not-a-pdf'),
+        ),
+        throwsA(isA<ApiException>().having(
+          (error) => error.message,
+          'message',
+          'Le fichier doit être un document PDF valide.',
+        )),
+      );
     });
 
     test('refuse 6 langages, doublons et biographie de plus de 500 caractères',
@@ -215,7 +319,13 @@ void main() {
     late http.Request captured;
     final deps = buildDeps((request) async {
       captured = request;
-      return jsonResponse({'id': 2, 'profileId': 8}, 200);
+      return jsonResponse({
+        'id': 2,
+        'profileId': 8,
+        'prenom': 'Ada',
+        'nom': 'Lovelace',
+        'email': 'ada@example.com',
+      }, 200);
     });
     deps.api.token = fakeJwt(expiry: inOneHour());
 

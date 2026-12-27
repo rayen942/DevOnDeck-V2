@@ -91,6 +91,37 @@ class ApiClient {
     );
   }
 
+  Future<dynamic> putBytes(
+    String path, {
+    required List<int> body,
+    required String contentType,
+    bool authenticated = false,
+    String fallbackMessage = 'Une erreur est survenue.',
+  }) async {
+    final response = await _sendRaw(
+      'PUT',
+      path,
+      body: body,
+      contentType: contentType,
+      authenticated: authenticated,
+      fallbackMessage: fallbackMessage,
+    );
+    return _decode(response);
+  }
+
+  Future<http.Response> getBytes(
+    String path, {
+    bool authenticated = false,
+    String fallbackMessage = 'Une erreur est survenue.',
+  }) {
+    return _sendRaw(
+      'GET',
+      path,
+      authenticated: authenticated,
+      fallbackMessage: fallbackMessage,
+    );
+  }
+
   Future<dynamic> _send(
     String method,
     String path, {
@@ -122,6 +153,69 @@ class ApiClient {
       );
     }
     return decoded;
+  }
+
+  Future<http.Response> _sendRaw(
+    String method,
+    String path, {
+    List<int>? body,
+    String? contentType,
+    required bool authenticated,
+    required String fallbackMessage,
+  }) async {
+    final headers = <String, String>{
+      'Accept': 'application/pdf, application/json',
+      if (contentType != null) 'Content-Type': contentType,
+    };
+    if (authenticated) {
+      final current = token;
+      if (current == null || current.isEmpty) {
+        throw ApiException(sessionExpiredMessage, statusCode: 401);
+      }
+      headers['Authorization'] = 'Bearer $current';
+    }
+
+    final response = await _performRaw(
+      method,
+      Uri.parse('$_baseUrl$path'),
+      headers,
+      body,
+    );
+    if (response.statusCode == 401 && authenticated) {
+      onUnauthorized?.call();
+      throw ApiException(sessionExpiredMessage, statusCode: 401);
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException(
+        _errorMessage(_decode(response), fallbackMessage),
+        statusCode: response.statusCode,
+      );
+    }
+    return response;
+  }
+
+  Future<http.Response> _performRaw(
+    String method,
+    Uri uri,
+    Map<String, String> headers,
+    List<int>? body,
+  ) async {
+    try {
+      final Future<http.Response> request;
+      switch (method) {
+        case 'GET':
+          request = _http.get(uri, headers: headers);
+        case 'PUT':
+          request = _http.put(uri, headers: headers, body: body);
+        default:
+          throw ArgumentError.value(method, 'method', 'Méthode HTTP non prise en charge.');
+      }
+      return await request.timeout(timeout);
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException(networkErrorMessage);
+    }
   }
 
   Future<http.Response> _perform(

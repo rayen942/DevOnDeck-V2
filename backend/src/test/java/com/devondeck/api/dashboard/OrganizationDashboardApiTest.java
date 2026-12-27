@@ -6,8 +6,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.devondeck.api.developer.Developer;
 import com.devondeck.api.developer.DeveloperRepository;
-import com.devondeck.api.application.JobApplication;
-import com.devondeck.api.application.JobApplicationRepository;
 import com.devondeck.api.joboffer.JobOffer;
 import com.devondeck.api.joboffer.JobOfferRepository;
 import com.devondeck.api.message.Message;
@@ -36,7 +34,6 @@ class OrganizationDashboardApiTest {
     @Autowired private OrganisationRepository organisations;
     @Autowired private DeveloperRepository developers;
     @Autowired private JobOfferRepository offers;
-    @Autowired private JobApplicationRepository applications;
     @Autowired private MessageRepository messages;
     @Autowired private JwtTokenService jwtTokenService;
 
@@ -68,13 +65,9 @@ class OrganizationDashboardApiTest {
 
     @Test
     void returnsStatisticsForOnlyTheAuthenticatedOrganisation() throws Exception {
-        JobOffer firstOffer = offers.save(new JobOffer(
-                organisation.getId(), "Offre 1", "Description de test", "Tech", "Tunis", List.of("Java")));
+        createOffer(organisation, "Offre 1");
         createOffer(organisation, "Offre 2");
-        JobOffer externalOffer = offers.save(new JobOffer(
-                otherOrganisation.getId(), "Offre externe", "Description de test", "Tech", "Tunis", List.of("Java")));
-        applications.save(new JobApplication(firstDeveloper.getId(), firstOffer.getId()));
-        applications.save(new JobApplication(secondDeveloper.getId(), externalOffer.getId()));
+        createOffer(otherOrganisation, "Offre externe");
 
         messages.save(new Message(organisation.getId(), firstDeveloper.getId(), "Premier message"));
         messages.save(new Message(organisation.getId(), firstDeveloper.getId(), "Relance"));
@@ -86,7 +79,6 @@ class OrganizationDashboardApiTest {
                                 organisation.getId(), organisation.getEmail(), "ORGANISATION")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.publishedOffers").value(2))
-                .andExpect(jsonPath("$.applicationsReceived").value(1))
                 .andExpect(jsonPath("$.messagesSent").value(3))
                 .andExpect(jsonPath("$.candidatesContacted").value(2));
     }
@@ -101,7 +93,6 @@ class OrganizationDashboardApiTest {
                                 emptyOrganisation.getId(), emptyOrganisation.getEmail(), "ORGANISATION")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.publishedOffers").value(0))
-                .andExpect(jsonPath("$.applicationsReceived").value(0))
                 .andExpect(jsonPath("$.messagesSent").value(0))
                 .andExpect(jsonPath("$.candidatesContacted").value(0));
 

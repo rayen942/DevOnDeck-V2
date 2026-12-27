@@ -39,7 +39,6 @@ public class JwtTokenService {
         this.expirationSeconds = expirationSeconds;
     }
 
-    // ST-35 à ST-45 : signe un jeton portant l’identité, le rôle et l’expiration de la session.
     public String createToken(Long userId, String email, String role) {
         Instant issuedAt = Instant.now();
         return Jwts.builder()
@@ -53,7 +52,6 @@ public class JwtTokenService {
                 .compact();
     }
 
-    // ST-35 à ST-45 : vérifie la signature et l’intégrité du jeton avant lecture des claims.
     public Jws<Claims> parseToken(String token) {
         return Jwts.parser()
                 .verifyWith(signingKey)

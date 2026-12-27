@@ -1,9 +1,5 @@
 package com.devondeck.api.developer;
 
-import com.devondeck.api.developer.entity.Skill;
-import com.devondeck.api.developer.entity.SkillType;
-import com.devondeck.api.developer.repository.LanguageRepository;
-import com.devondeck.api.developer.repository.SkillRepository;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,8 +30,8 @@ class DeveloperMatchingApiTest {
     @Autowired private OrganisationRepository organisationRepository;
     @Autowired private DeveloperRepository developerRepository;
     @Autowired private DeveloperProfileRepository profileRepository;
-    @Autowired private LanguageRepository languageRepository;
-    @Autowired private SkillRepository skillRepository;
+    @Autowired private ProfileLanguageRepository languageRepository;
+    @Autowired private ProfileSkillRepository skillRepository;
     @Autowired private JwtTokenService jwtTokenService;
 
     private Organisation ownerOrg;
@@ -115,8 +111,8 @@ class DeveloperMatchingApiTest {
                 new DeveloperProfile(devUser.getId(), "Dev Frontend", "Tunis")
         );
         skillRepository.saveAll(List.of(
-                new Skill(adaProfile, "React", SkillType.BIBLIOTHEQUE),
-                new Skill(adaProfile, "Node", SkillType.FRAMEWORK)
+                new ProfileSkill(adaProfile, "React", SkillType.BIBLIOTHEQUE),
+                new ProfileSkill(adaProfile, "Node", SkillType.FRAMEWORK)
         ));
 
         // dev2 (middle id): 4/4 = 100%
@@ -127,10 +123,10 @@ class DeveloperMatchingApiTest {
                 new DeveloperProfile(dev2.getId(), "Dev Fullstack", "Ariana")
         );
         skillRepository.saveAll(List.of(
-                new Skill(graceProfile, "React", SkillType.BIBLIOTHEQUE),
-                new Skill(graceProfile, "Node", SkillType.FRAMEWORK),
-                new Skill(graceProfile, "MongoDB", SkillType.COMPETENCE),
-                new Skill(graceProfile, "Docker", SkillType.COMPETENCE)
+                new ProfileSkill(graceProfile, "React", SkillType.BIBLIOTHEQUE),
+                new ProfileSkill(graceProfile, "Node", SkillType.FRAMEWORK),
+                new ProfileSkill(graceProfile, "MongoDB", SkillType.COMPETENCE),
+                new ProfileSkill(graceProfile, "Docker", SkillType.COMPETENCE)
         ));
 
         // dev3 (highest id): also 2/4 = 50% -> tie-broken after devUser by developerId ASC
@@ -141,8 +137,8 @@ class DeveloperMatchingApiTest {
                 new DeveloperProfile(dev3.getId(), "Dev Backend", "Sfax")
         );
         skillRepository.saveAll(List.of(
-                new Skill(linusProfile, "Node", SkillType.FRAMEWORK),
-                new Skill(linusProfile, "Docker", SkillType.COMPETENCE)
+                new ProfileSkill(linusProfile, "Node", SkillType.FRAMEWORK),
+                new ProfileSkill(linusProfile, "Docker", SkillType.COMPETENCE)
         ));
 
         String orgToken = bearer(ownerOrg.getId(), ownerOrg.getEmail(), "ORGANISATION");

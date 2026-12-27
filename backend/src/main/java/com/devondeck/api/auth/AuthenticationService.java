@@ -43,7 +43,6 @@ public class AuthenticationService {
         return createResponse(developer.getId(), email, "DEVELOPPEUR");
     }
 
-    // ST-33 : compare le mot de passe fourni avec le hash BCrypt enregistré.
     @Transactional(readOnly = true)
     public AuthenticationResponse authenticateOrganisation(LoginRequest request) {
         ensureBcryptPasswordLength(request.password());
@@ -71,7 +70,6 @@ public class AuthenticationService {
     }
 
     private void ensureBcryptPasswordLength(String password) {
-        // BCrypt ne traite que les 72 premiers octets; on rejette le surplus plutôt que de le tronquer.
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new InvalidRegistrationException("Le mot de passe ne doit pas dépasser 72 octets.");
         }

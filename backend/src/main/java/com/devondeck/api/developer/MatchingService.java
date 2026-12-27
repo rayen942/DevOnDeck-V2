@@ -1,9 +1,5 @@
 package com.devondeck.api.developer;
 
-import com.devondeck.api.developer.dto.LanguageItem;
-import com.devondeck.api.developer.dto.SkillItem;
-import com.devondeck.api.developer.repository.SkillRepository;
-import com.devondeck.api.developer.repository.LanguageRepository;
 import com.devondeck.api.joboffer.JobOffer;
 import com.devondeck.api.joboffer.JobOfferRepository;
 import java.util.ArrayList;
@@ -33,15 +29,15 @@ public class MatchingService {
     private final JobOfferRepository jobOfferRepository;
     private final DeveloperProfileRepository profileRepository;
     private final DeveloperRepository developerRepository;
-    private final LanguageRepository profileLanguageRepository;
-    private final SkillRepository profileSkillRepository;
+    private final ProfileLanguageRepository profileLanguageRepository;
+    private final ProfileSkillRepository profileSkillRepository;
 
     public MatchingService(
             JobOfferRepository jobOfferRepository,
             DeveloperProfileRepository profileRepository,
             DeveloperRepository developerRepository,
-            LanguageRepository profileLanguageRepository,
-            SkillRepository profileSkillRepository
+            ProfileLanguageRepository profileLanguageRepository,
+            ProfileSkillRepository profileSkillRepository
     ) {
         this.jobOfferRepository = jobOfferRepository;
         this.profileRepository = profileRepository;
@@ -176,7 +172,7 @@ public class MatchingService {
     private Map<Long, List<String>> loadLanguagesByProfileId(List<DeveloperProfile> profiles) {
         List<Long> profileIds = profiles.stream().map(DeveloperProfile::getId).toList();
         Map<Long, List<String>> result = new LinkedHashMap<>();
-        for (LanguageItem item : profileLanguageRepository.findLanguagesByProfileIds(profileIds)) {
+        for (ProfileLanguageItem item : profileLanguageRepository.findLanguagesByProfileIds(profileIds)) {
             result.computeIfAbsent(item.profileId(), ignored -> new ArrayList<>()).add(item.language());
         }
         return result;
@@ -185,7 +181,7 @@ public class MatchingService {
     private Map<Long, List<String>> loadSkillsByProfileId(List<DeveloperProfile> profiles) {
         List<Long> profileIds = profiles.stream().map(DeveloperProfile::getId).toList();
         Map<Long, List<String>> result = new LinkedHashMap<>();
-        for (SkillItem item : profileSkillRepository.findSkillNamesByProfileIds(profileIds)) {
+        for (ProfileSkillItem item : profileSkillRepository.findSkillNamesByProfileIds(profileIds)) {
             result.computeIfAbsent(item.profileId(), ignored -> new ArrayList<>()).add(item.name());
         }
         return result;

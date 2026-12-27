@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "232107790600",
+    "project_id": "devondeck-b09e5",
+    "storage_bucket": "devondeck-b09e5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:232107790600:android:344dd490e61d5172569cbd",
+        "android_client_info": {
+          "package_name": "com.example.devondeck_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBWV00V4gbZvlbycocL_Bnr1VeoWOj4Dmk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

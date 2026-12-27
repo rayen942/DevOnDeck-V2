@@ -71,8 +71,4 @@ public class Message {
     public boolean isRead() {
         return read;
     }
-
-    public void markAsRead() {
-        read = true;
-    }
 }

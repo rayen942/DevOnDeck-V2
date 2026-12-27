@@ -5,15 +5,9 @@ import AuthLayout from '../../../shared/components/layout/AuthLayout.jsx';
 import Input from '../../../shared/components/ui/Input.jsx';
 import PasswordInput from '../../../shared/components/ui/PasswordInput.jsx';
 import Button from '../../../shared/components/ui/Button.jsx';
+import LoginRoleSelector from '../components/LoginRoleSelector.jsx';
 import { loginDeveloppeur, persistAuthSession } from '../api/authService.js';
 import { isEmail } from '../../../shared/utils/validators.js';
-
-function validateDeveloperLogin(form) {
-  const errors = {};
-  if (!isEmail(form.email)) errors.email = 'Saisissez une adresse e-mail valide.';
-  if (!form.password) errors.password = 'Le mot de passe est obligatoire.';
-  return errors;
-}
 
 export default function LoginDeveloppeur() {
   const [form, setForm] = useState({ email: '', password: '', remember: false });
@@ -25,10 +19,17 @@ export default function LoginDeveloppeur() {
   const update = (field) => (e) =>
     setForm((f) => ({ ...f, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
+  const validate = () => {
+    const next = {};
+    if (!isEmail(form.email)) next.email = 'Saisissez une adresse e-mail valide.';
+    if (!form.password) next.password = 'Le mot de passe est obligatoire.';
+    return next;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError('');
-    const next = validateDeveloperLogin(form);
+    const next = validate();
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -64,6 +65,7 @@ export default function LoginDeveloppeur() {
         </div>
       ) : (
         <>
+          <LoginRoleSelector role="DEVELOPPEUR" />
           <h1 className="text-3xl font-extrabold tracking-tight">Content de vous revoir</h1>
           <p className="mt-2 text-muted">Connectez-vous à votre espace développeur.</p>
 

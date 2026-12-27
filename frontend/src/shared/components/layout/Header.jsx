@@ -5,6 +5,11 @@ import Logo from './Logo.jsx';
 import { buttonClasses } from '../ui/Button.jsx';
 import { getAuthSession } from '../../../features/auth/api/authSession.js';
 import LogoutButton from '../../../features/auth/components/LogoutButton.jsx';
+import { getPendingOrganisationApplicationCount } from '../../../features/applications/api/organisationApplicationsService.js';
+import {
+  getNotifications,
+  NOTIFICATIONS_UPDATED_EVENT,
+} from '../../../features/notifications/api/notificationService.js';
 
 const links = [
   { label: 'Fonctionnalités', hash: '#fonctionnalites' },
@@ -13,6 +18,10 @@ const links = [
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(null);
+  const [pendingApplicationCount, setPendingApplicationCount] = useState(null);
+  const [notificationError, setNotificationError] = useState('');
+  const [applicationCountError, setApplicationCountError] = useState('');
   const menuButtonRef = useRef(null);
   const { pathname, search, hash } = useLocation();
   const session = getAuthSession();
@@ -36,6 +45,66 @@ export default function Header() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open]);
+
+  useEffect(() => {
+    if (!isDeveloper) {
+      setUnreadNotificationCount(null);
+      setNotificationError('');
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const loadUnreadCount = () => {
+      getNotifications({ signal: controller.signal })
+        .then((notifications) => {
+          if (controller.signal.aborted) return;
+          setUnreadNotificationCount(notifications.filter((notification) => !notification.read).length);
+          setNotificationError('');
+        })
+        .catch((error) => {
+          if (controller.signal.aborted || error?.name === 'AbortError') return;
+          setUnreadNotificationCount(null);
+          setNotificationError(error.message || 'Impossible de charger les notifications.');
+        });
+    };
+
+    loadUnreadCount();
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
+    return () => {
+      controller.abort();
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
+    };
+  }, [isDeveloper, pathname]);
+
+  useEffect(() => {
+    if (!isOrganisation) {
+      setPendingApplicationCount(null);
+      setApplicationCountError('');
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const loadPendingCount = () => {
+      getPendingOrganisationApplicationCount({ signal: controller.signal })
+        .then((count) => {
+          if (controller.signal.aborted) return;
+          setPendingApplicationCount(count);
+          setApplicationCountError('');
+        })
+        .catch((error) => {
+          if (controller.signal.aborted || error?.name === 'AbortError') return;
+          setPendingApplicationCount(null);
+          setApplicationCountError(error.message || 'Impossible de charger les candidatures.');
+        });
+    };
+
+    loadPendingCount();
+    const refreshInterval = window.setInterval(loadPendingCount, 30000);
+    return () => {
+      controller.abort();
+      window.clearInterval(refreshInterval);
+    };
+  }, [isOrganisation, pathname]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur">
@@ -64,6 +133,23 @@ export default function Header() {
                 Tableau de bord
               </Link>
               <Link
+                to="/organisation/candidatures"
+                aria-label={`Candidatures${pendingApplicationCount ? `, ${pendingApplicationCount} en attente` : ''}`}
+                className="flex items-center px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
+              >
+                Candidatures
+                {pendingApplicationCount > 0 && (
+                  <span className="ml-2 inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-bold leading-none text-white">
+                    {pendingApplicationCount > 99 ? '99+' : pendingApplicationCount}
+                  </span>
+                )}
+              </Link>
+              {applicationCountError && (
+                <span role="status" className="text-xs text-red-700" title={applicationCountError}>
+                  Candidatures indisponibles
+                </span>
+              )}
+              <Link
                 to="/organisation/developpeurs"
                 className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
               >
@@ -84,16 +170,16 @@ export default function Header() {
                 Tableau de bord
               </Link>
               <Link
+                to="/developpeur/offres"
+                className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
+              >
+                Offres d’emploi
+              </Link>
+              <Link
                 to="/developpeur/profil"
                 className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
               >
                 Mon Profil
-              </Link>
-              <Link
-                to="/developpeur/messages"
-                className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
-              >
-                Messages
               </Link>
               <Link
                 to="/developpeur/candidatures"
@@ -101,6 +187,23 @@ export default function Header() {
               >
                 Candidatures
               </Link>
+              <Link
+                to="/developpeur/messages"
+                aria-label={`Messages et notifications${unreadNotificationCount ? `, ${unreadNotificationCount} non lues` : ''}`}
+                className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
+              >
+                Messages
+                {unreadNotificationCount > 0 && (
+                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-bold leading-none text-white">
+                    {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+                  </span>
+                )}
+              </Link>
+              {notificationError && (
+                <span role="status" className="text-xs text-red-700" title={notificationError}>
+                  Notifications indisponibles
+                </span>
+              )}
               <LogoutButton className={buttonClasses('outline', '!px-5 !py-2 !text-sm')} />
             </>
           )}
@@ -166,6 +269,24 @@ export default function Header() {
                   Tableau de bord
                 </Link>
                 <Link
+                  to="/organisation/candidatures"
+                  onClick={() => setOpen(false)}
+                  aria-label={`Candidatures reçues${pendingApplicationCount ? `, ${pendingApplicationCount} en attente` : ''}`}
+                  className={buttonClasses('outline', '!text-brand')}
+                >
+                  <span>Candidatures reçues</span>
+                  {pendingApplicationCount > 0 && (
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-bold leading-none text-white">
+                      {pendingApplicationCount > 99 ? '99+' : pendingApplicationCount}
+                    </span>
+                  )}
+                </Link>
+                {applicationCountError && (
+                  <span role="status" className="text-xs text-red-700">
+                    Candidatures indisponibles
+                  </span>
+                )}
+                <Link
                   to="/organisation/developpeurs"
                   onClick={() => setOpen(false)}
                   className={buttonClasses('outline', '!text-brand')}
@@ -191,6 +312,13 @@ export default function Header() {
                   Tableau de bord
                 </Link>
                 <Link
+                  to="/developpeur/offres"
+                  onClick={() => setOpen(false)}
+                  className={buttonClasses('outline', '!text-brand')}
+                >
+                  Parcourir les offres
+                </Link>
+                <Link
                   to="/developpeur/profil"
                   onClick={() => setOpen(false)}
                   className={buttonClasses('outline', '!text-brand')}
@@ -198,19 +326,30 @@ export default function Header() {
                   Mon Profil Développeur
                 </Link>
                 <Link
-                  to="/developpeur/messages"
-                  onClick={() => setOpen(false)}
-                  className={buttonClasses('outline', '!text-brand')}
-                >
-                  Messages et notifications
-                </Link>
-                <Link
                   to="/developpeur/candidatures"
                   onClick={() => setOpen(false)}
                   className={buttonClasses('outline', '!text-brand')}
                 >
-                  Mes candidatures
+                  Suivi de mes candidatures
                 </Link>
+                <Link
+                  to="/developpeur/messages"
+                  onClick={() => setOpen(false)}
+                  aria-label={`Messages et notifications${unreadNotificationCount ? `, ${unreadNotificationCount} non lues` : ''}`}
+                  className={buttonClasses('outline', '!text-brand')}
+                >
+                  <span>Messages et notifications</span>
+                  {unreadNotificationCount > 0 && (
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-bold leading-none text-white">
+                      {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+                    </span>
+                  )}
+                </Link>
+                {notificationError && (
+                  <span role="status" className="text-xs text-red-700">
+                    {notificationError}
+                  </span>
+                )}
                 <LogoutButton
                   className={buttonClasses('outline', 'w-full')}
                   onLogoutStart={() => setOpen(false)}
@@ -226,7 +365,11 @@ export default function Header() {
                 >
                   Mon Profil Développeur
                 </Link>
-                <Link to="/developpeur/connexion" onClick={() => setOpen(false)} className={buttonClasses('outline')}>
+                <Link
+                  to="/developpeur/connexion"
+                  onClick={() => setOpen(false)}
+                  className={buttonClasses('outline')}
+                >
                   Se connecter
                 </Link>
                 <Link to="/developpeur/inscription" onClick={() => setOpen(false)} className={buttonClasses('primary')}>

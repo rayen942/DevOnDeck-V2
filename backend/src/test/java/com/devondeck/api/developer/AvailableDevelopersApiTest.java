@@ -1,11 +1,5 @@
 package com.devondeck.api.developer;
 
-import com.devondeck.api.developer.entity.Language;
-import com.devondeck.api.developer.entity.LanguageLevel;
-import com.devondeck.api.developer.entity.Skill;
-import com.devondeck.api.developer.entity.SkillType;
-import com.devondeck.api.developer.repository.LanguageRepository;
-import com.devondeck.api.developer.repository.SkillRepository;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,8 +28,8 @@ class AvailableDevelopersApiTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private DeveloperRepository developerRepository;
     @Autowired private DeveloperProfileRepository profileRepository;
-    @Autowired private LanguageRepository languageRepository;
-    @Autowired private SkillRepository skillRepository;
+    @Autowired private ProfileLanguageRepository languageRepository;
+    @Autowired private ProfileSkillRepository skillRepository;
     @Autowired private JobOfferRepository jobOfferRepository;
     @Autowired private OrganisationRepository organisationRepository;
     @Autowired private JwtTokenService jwtTokenService;
@@ -121,8 +115,8 @@ class AvailableDevelopersApiTest {
         profile1.setExperienceYears(4);
         profile1 = profileRepository.save(profile1);
         languageRepository.saveAll(List.of(
-                new Language(profile1, "Java", LanguageLevel.INTERMEDIAIRE),
-                new Language(profile1, "SQL", LanguageLevel.INTERMEDIAIRE)
+                new ProfileLanguage(profile1, "Java"),
+                new ProfileLanguage(profile1, "SQL")
         ));
 
         Developer dev2 = developerRepository.save(
@@ -131,7 +125,7 @@ class AvailableDevelopersApiTest {
         DeveloperProfile profile2 = profileRepository.save(
                 new DeveloperProfile(dev2.getId(), "Architecte Systèmes", "Sfax")
         );
-        languageRepository.save(new Language(profile2, "C", LanguageLevel.INTERMEDIAIRE));
+        languageRepository.save(new ProfileLanguage(profile2, "C"));
 
         Developer dev3 = developerRepository.save(
                 new Developer("Grace", "Hopper", "grace@dev.example", "another-secret-hash")
@@ -140,8 +134,8 @@ class AvailableDevelopersApiTest {
                 new DeveloperProfile(dev3.getId(), "Ingénieure Compilateurs", "Ariana")
         );
         languageRepository.saveAll(List.of(
-                new Language(profile3, "COBOL", LanguageLevel.INTERMEDIAIRE),
-                new Language(profile3, "Python", LanguageLevel.INTERMEDIAIRE)
+                new ProfileLanguage(profile3, "COBOL"),
+                new ProfileLanguage(profile3, "Python")
         ));
 
         // Page 0, size 2 -> newest first (profile3, profile2)
@@ -190,12 +184,12 @@ class AvailableDevelopersApiTest {
                 new DeveloperProfile(developerUser.getId(), "Développeuse Fullstack", "Tunis")
         );
         languageRepository.saveAll(List.of(
-                new Language(adaProfile, "Java", LanguageLevel.INTERMEDIAIRE),
-                new Language(adaProfile, "TypeScript", LanguageLevel.INTERMEDIAIRE)
+                new ProfileLanguage(adaProfile, "Java"),
+                new ProfileLanguage(adaProfile, "TypeScript")
         ));
         skillRepository.saveAll(List.of(
-                new Skill(adaProfile, "Spring Boot", SkillType.FRAMEWORK),
-                new Skill(adaProfile, "React", SkillType.BIBLIOTHEQUE)
+                new ProfileSkill(adaProfile, "Spring Boot", SkillType.FRAMEWORK),
+                new ProfileSkill(adaProfile, "React", SkillType.BIBLIOTHEQUE)
         ));
 
         Developer linus = developerRepository.save(
@@ -204,8 +198,8 @@ class AvailableDevelopersApiTest {
         DeveloperProfile linusProfile = profileRepository.save(
                 new DeveloperProfile(linus.getId(), "Ingénieur C", "Sfax")
         );
-        languageRepository.save(new Language(linusProfile, "C", LanguageLevel.INTERMEDIAIRE));
-        skillRepository.save(new Skill(linusProfile, "C_100%", SkillType.COMPETENCE));
+        languageRepository.save(new ProfileLanguage(linusProfile, "C"));
+        skillRepository.save(new ProfileSkill(linusProfile, "C_100%", SkillType.COMPETENCE));
 
         // 1. Keyword found (lowercase) + no duplicates
         mockMvc.perform(get("/api/developers?q=spring")
@@ -262,12 +256,12 @@ class AvailableDevelopersApiTest {
                 new DeveloperProfile(developerUser.getId(), "Développeuse Java/React", "Tunis")
         );
         languageRepository.saveAll(List.of(
-                new Language(adaProfile, "Java", LanguageLevel.INTERMEDIAIRE),
-                new Language(adaProfile, "Python", LanguageLevel.INTERMEDIAIRE)
+                new ProfileLanguage(adaProfile, "Java"),
+                new ProfileLanguage(adaProfile, "Python")
         ));
         skillRepository.saveAll(List.of(
-                new Skill(adaProfile, "Spring Boot", SkillType.FRAMEWORK),
-                new Skill(adaProfile, "React", SkillType.BIBLIOTHEQUE)
+                new ProfileSkill(adaProfile, "Spring Boot", SkillType.FRAMEWORK),
+                new ProfileSkill(adaProfile, "React", SkillType.BIBLIOTHEQUE)
         ));
 
         Developer grace = developerRepository.save(
@@ -276,8 +270,8 @@ class AvailableDevelopersApiTest {
         DeveloperProfile graceProfile = profileRepository.save(
                 new DeveloperProfile(grace.getId(), "Développeuse Java", "Ariana")
         );
-        languageRepository.save(new Language(graceProfile, "Java", LanguageLevel.INTERMEDIAIRE));
-        skillRepository.save(new Skill(graceProfile, "Docker", SkillType.COMPETENCE));
+        languageRepository.save(new ProfileLanguage(graceProfile, "Java"));
+        skillRepository.save(new ProfileSkill(graceProfile, "Docker", SkillType.COMPETENCE));
 
         // 1. Single language filter
         mockMvc.perform(get("/api/developers?languages=java")
@@ -318,7 +312,7 @@ class AvailableDevelopersApiTest {
         DeveloperProfile adaProfile = profileRepository.save(
                 new DeveloperProfile(developerUser.getId(), "Dev Java", "Tunis")
         );
-        languageRepository.save(new Language(adaProfile, "Java", LanguageLevel.INTERMEDIAIRE));
+        languageRepository.save(new ProfileLanguage(adaProfile, "Java"));
 
         Developer grace = developerRepository.save(
                 new Developer("Grace", "Hopper", "grace@dev.example", "secret")
@@ -326,10 +320,10 @@ class AvailableDevelopersApiTest {
         DeveloperProfile graceProfile = profileRepository.save(
                 new DeveloperProfile(grace.getId(), "Dev Fullstack", "Ariana")
         );
-        languageRepository.save(new Language(graceProfile, "Java", LanguageLevel.INTERMEDIAIRE));
+        languageRepository.save(new ProfileLanguage(graceProfile, "Java"));
         skillRepository.saveAll(List.of(
-                new Skill(graceProfile, "Spring Boot", SkillType.FRAMEWORK),
-                new Skill(graceProfile, "React", SkillType.BIBLIOTHEQUE)
+                new ProfileSkill(graceProfile, "Spring Boot", SkillType.FRAMEWORK),
+                new ProfileSkill(graceProfile, "React", SkillType.BIBLIOTHEQUE)
         ));
 
         Developer linus = developerRepository.save(
@@ -338,8 +332,8 @@ class AvailableDevelopersApiTest {
         DeveloperProfile linusProfile = profileRepository.save(
                 new DeveloperProfile(linus.getId(), "Dev Backend", "Sfax")
         );
-        languageRepository.save(new Language(linusProfile, "Java", LanguageLevel.INTERMEDIAIRE));
-        skillRepository.save(new Skill(linusProfile, "Spring Boot", SkillType.FRAMEWORK));
+        languageRepository.save(new ProfileLanguage(linusProfile, "Java"));
+        skillRepository.save(new ProfileSkill(linusProfile, "Spring Boot", SkillType.FRAMEWORK));
 
         JobOffer offer = jobOfferRepository.save(new JobOffer(
                 organisation.getId(),

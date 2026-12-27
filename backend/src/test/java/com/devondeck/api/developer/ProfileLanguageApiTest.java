@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.devondeck.api.developer.repository.LanguageRepository;
 import com.devondeck.api.security.JwtTokenService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
@@ -32,7 +31,7 @@ class ProfileLanguageApiTest {
     private DeveloperProfileRepository profileRepository;
 
     @Autowired
-    private LanguageRepository languageRepository;
+    private ProfileLanguageRepository languageRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -47,7 +46,7 @@ class ProfileLanguageApiTest {
         languageRepository.deleteAll();
         profileRepository.deleteAll();
 
-        // [US-08 | T6] Crée le profil utilisé par les tests d'API
+        // Créer un profil de test via POST
         Map<String, Object> body = Map.of("userId", 100, "title", "Dev Test", "city", "Paris");
         String result = mockMvc.perform(post("/api/profiles")
                         .header("Authorization", "Bearer " + tokenFor(100L))
@@ -67,60 +66,20 @@ class ProfileLanguageApiTest {
 
     @Test
     void updateLanguages_withValidList_returns200() throws Exception {
-        Map<String, Object> body = Map.of("languages", List.of(
-                language("Java", "AVANCE"),
-                language("Python", "INTERMEDIAIRE"),
-                language("TypeScript", "DEBUTANT")
-        ));
+        Map<String, Object> body = Map.of("languages", List.of("Java", "Python", "TypeScript"));
 
         mockMvc.perform(put("/api/profiles/" + profileId + "/languages")
                         .header("Authorization", "Bearer " + tokenFor(100L))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.languages.length()").value(3))
-                .andExpect(jsonPath("$.languages[0].name").value("Java"))
-                .andExpect(jsonPath("$.languages[0].level").value("AVANCE"));
-    }
-
-    @Test
-    void postLanguages_withValidList_returns200() throws Exception {
-        Map<String, Object> body = Map.of(
-                "languages", List.of(language("Rust", "AVANCE"))
-        );
-
-        mockMvc.perform(post("/api/profiles/" + profileId + "/languages")
-                        .header("Authorization", "Bearer " + tokenFor(100L))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(body)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.languages[0].name").value("Rust"))
-                .andExpect(jsonPath("$.languages[0].level").value("AVANCE"));
-    }
-
-    @Test
-    void updateLanguages_withoutLevel_returns400() throws Exception {
-        Map<String, Object> body = Map.of("languages", List.of(Map.of("name", "Rust")));
-
-        mockMvc.perform(put("/api/profiles/" + profileId + "/languages")
-                        .header("Authorization", "Bearer " + tokenFor(100L))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(body)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").exists());
+                .andExpect(jsonPath("$.languages.length()").value(3));
     }
 
     @Test
     void updateLanguages_withSixLanguages_returns400() throws Exception {
         Map<String, Object> body = Map.of(
-                "languages", List.of(
-                        language("Java", "AVANCE"),
-                        language("Python", "AVANCE"),
-                        language("TypeScript", "AVANCE"),
-                        language("Go", "AVANCE"),
-                        language("Kotlin", "AVANCE"),
-                        language("Rust", "AVANCE")
-                )
+                "languages", List.of("Java", "Python", "TypeScript", "Go", "Kotlin", "Rust")
         );
 
         mockMvc.perform(put("/api/profiles/" + profileId + "/languages")
@@ -133,11 +92,7 @@ class ProfileLanguageApiTest {
 
     @Test
     void updateLanguages_withDuplicates_returns400() throws Exception {
-        Map<String, Object> body = Map.of("languages", List.of(
-                language("Java", "AVANCE"),
-                language("java", "INTERMEDIAIRE"),
-                language("Python", "DEBUTANT")
-        ));
+        Map<String, Object> body = Map.of("languages", List.of("Java", "java", "Python"));
 
         mockMvc.perform(put("/api/profiles/" + profileId + "/languages")
                         .header("Authorization", "Bearer " + tokenFor(100L))
@@ -155,9 +110,7 @@ class ProfileLanguageApiTest {
 
     @Test
     void updateLanguages_requiresDeveloperAuthenticationAndProfileOwnership() throws Exception {
-        String body = objectMapper.writeValueAsString(Map.of(
-                "languages", List.of(language("Java", "AVANCE"))
-        ));
+        String body = objectMapper.writeValueAsString(Map.of("languages", List.of("Java")));
 
         mockMvc.perform(put("/api/profiles/" + profileId + "/languages")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -174,10 +127,6 @@ class ProfileLanguageApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isForbidden());
-    }
-
-    private Map<String, String> language(String name, String level) {
-        return Map.of("name", name, "level", level);
     }
 
     private String tokenFor(Long userId) {

@@ -60,9 +60,9 @@ public class SecurityConfig {
                                     Map.of("message", "Rôle insuffisant.")
                             );
                         }))
-                // US-04 à US-06 : les routes protégées exigent un rôle porté par le JWT.
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/reference-options").permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/developers/register",
@@ -70,6 +70,14 @@ public class SecurityConfig {
                                 "/api/organisations/register",
                                 "/api/organisations/login"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/messages").hasRole("ORGANISATION")
+                        .requestMatchers(HttpMethod.GET, "/api/messages/received")
+                        .hasRole("DEVELOPPEUR")
+                        .requestMatchers(HttpMethod.GET, "/api/notifications").hasRole("DEVELOPPEUR")
+                        .requestMatchers(HttpMethod.PUT, "/api/notifications/*/read")
+                        .hasRole("DEVELOPPEUR")
+                        .requestMatchers("/api/organization/**").hasRole("ORGANISATION")
+                        .requestMatchers("/api/developer/dashboard").hasRole("DEVELOPPEUR")
                         .requestMatchers(HttpMethod.PUT, "/api/profiles/*/cv")
                         .hasRole("DEVELOPPEUR")
                         .requestMatchers(HttpMethod.DELETE, "/api/profiles/*/cv")
@@ -92,15 +100,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/developer/**", "/api/developers/me/**")
                         .hasRole("DEVELOPPEUR")
                         .requestMatchers("/api/organisation/**").hasRole("ORGANISATION")
-                        .requestMatchers("/api/organization/**").hasRole("ORGANISATION")
                         .requestMatchers(HttpMethod.GET, "/api/developers").hasRole("ORGANISATION")
                         .requestMatchers("/api/developers/me").hasRole("DEVELOPPEUR")
-                        .requestMatchers(HttpMethod.POST, "/api/messages").hasRole("ORGANISATION")
-                        .requestMatchers(HttpMethod.GET, "/api/messages/received")
-                        .hasRole("DEVELOPPEUR")
-                        .requestMatchers(HttpMethod.PUT, "/api/messages/*/read")
-                        .hasRole("DEVELOPPEUR")
-                        .requestMatchers("/api/notifications/**").hasRole("DEVELOPPEUR")
                         .requestMatchers(HttpMethod.POST, "/api/auth/logout")
                         .hasAnyRole("ORGANISATION", "DEVELOPPEUR")
                         .anyRequest().authenticated()

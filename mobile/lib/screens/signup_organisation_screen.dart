@@ -30,6 +30,7 @@ class _SignupOrganisationScreenState extends State<SignupOrganisationScreen> {
   bool _terms = false;
   bool _loading = false;
   bool _created = false;
+  String? _autoLoginError;
   String? _error;
 
   void _openLogin() {
@@ -69,7 +70,23 @@ class _SignupOrganisationScreenState extends State<SignupOrganisationScreen> {
         confirmation: _confirmation.text,
         terms: _terms,
       );
-      if (mounted) setState(() => _created = true);
+      try {
+        await widget.deps.auth.login(
+          UserRole.organisation,
+          _email.text,
+          _password.text,
+          remember: false,
+        );
+      } catch (error) {
+        if (mounted) {
+          setState(() {
+            _created = true;
+            _autoLoginError = error is ApiException
+                ? error.message
+                : 'Impossible de vous connecter automatiquement.';
+          });
+        }
+      }
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
@@ -87,9 +104,10 @@ class _SignupOrganisationScreenState extends State<SignupOrganisationScreen> {
         title: 'Compte créé',
         subtitle: 'Bienvenue sur DevOnDeck !',
         child: SuccessView(
-          title: 'Inscription réussie',
-          message:
-              'Le compte de votre organisation a bien été créé. Vous pouvez maintenant vous connecter.',
+          title: 'Organisation créée',
+          message: _autoLoginError == null
+              ? 'Votre organisation a été créée, mais la connexion automatique a échoué.'
+              : 'Votre organisation a été créée, mais la connexion automatique a échoué : $_autoLoginError',
           buttonLabel: 'Se connecter',
           onPressed: _openLogin,
         ),

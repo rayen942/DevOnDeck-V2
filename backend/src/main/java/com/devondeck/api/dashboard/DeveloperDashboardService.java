@@ -5,13 +5,12 @@ import com.devondeck.api.developer.DeveloperProfile;
 import com.devondeck.api.developer.DeveloperProfileCvRepository;
 import com.devondeck.api.developer.DeveloperProfileRepository;
 import com.devondeck.api.developer.DeveloperRepository;
-import com.devondeck.api.developer.repository.LanguageRepository;
-import com.devondeck.api.developer.repository.SkillRepository;
+import com.devondeck.api.developer.ProfileLanguageRepository;
+import com.devondeck.api.developer.ProfileSkillRepository;
 import com.devondeck.api.message.MessageRepository;
-import org.springframework.http.HttpStatus;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class DeveloperDashboardService {
@@ -19,16 +18,16 @@ public class DeveloperDashboardService {
 
     private final DeveloperRepository developers;
     private final DeveloperProfileRepository profiles;
-    private final LanguageRepository languages;
-    private final SkillRepository skills;
+    private final ProfileLanguageRepository languages;
+    private final ProfileSkillRepository skills;
     private final DeveloperProfileCvRepository cvs;
     private final MessageRepository messages;
 
     public DeveloperDashboardService(
             DeveloperRepository developers,
             DeveloperProfileRepository profiles,
-            LanguageRepository languages,
-            SkillRepository skills,
+            ProfileLanguageRepository languages,
+            ProfileSkillRepository skills,
             DeveloperProfileCvRepository cvs,
             MessageRepository messages
     ) {
@@ -42,20 +41,15 @@ public class DeveloperDashboardService {
 
     @Transactional(readOnly = true)
     public DeveloperDashboardResponse getDashboardStats(Long developerId) {
-        Developer developer = developers.findById(developerId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Compte développeur introuvable."
-                ));
-        DeveloperProfile profile = profiles.findByUserId(developerId).orElse(null);
-        int completion = profile == null ? 0 : calculateCompletion(developer, profile);
+        Optional<DeveloperProfile> profile = profiles.findByUserId(developerId);
+        int completion = profile
+                .map(value -> calculateCompletion(
+                        developers.findById(developerId).orElse(null),
+                        value
+                ))
+                .orElse(0);
 
         return new DeveloperDashboardResponse(
-                developer.getPrenom(),
-                developer.getNom(),
-                developer.getEmail(),
-                profile == null ? null : profile.getTitle(),
-                profile == null ? null : profile.getCity(),
                 completion,
                 messages.countByRecipientDeveloperIdAndReadFalse(developerId)
         );
@@ -63,7 +57,8 @@ public class DeveloperDashboardService {
 
     private int calculateCompletion(Developer developer, DeveloperProfile profile) {
         int score = 0;
-        if (hasText(developer.getPrenom()) && hasText(developer.getNom())) score++;
+        if (hasText(developer == null ? null : developer.getPrenom())
+                && hasText(developer == null ? null : developer.getNom())) score++;
         if (hasText(profile.getTitle())) score++;
         if (hasText(profile.getCity())) score++;
         if (languages.countByProfileId(profile.getId()) > 0) score++;

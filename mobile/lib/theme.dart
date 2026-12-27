@@ -39,7 +39,7 @@ ThemeData buildTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       hintStyle: const TextStyle(color: Color(0xFF9CA3AF)),
       prefixIconColor: mutedColor,
       suffixIconColor: mutedColor,
@@ -56,7 +56,7 @@ ThemeData buildTheme() {
         foregroundColor: Colors.white,
         disabledBackgroundColor: const Color(0x990A66C2),
         disabledForegroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(52),
+        minimumSize: const Size(0, 48),
         shape: const StadiumBorder(),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
@@ -64,7 +64,7 @@ ThemeData buildTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: brandColor,
-        minimumSize: const Size.fromHeight(52),
+        minimumSize: const Size(0, 48),
         shape: const StadiumBorder(),
         side: const BorderSide(color: brandColor, width: 2),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),

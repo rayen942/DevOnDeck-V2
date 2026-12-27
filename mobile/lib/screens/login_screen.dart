@@ -29,18 +29,32 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  late UserRole _role = widget.initialRole;
-  bool _remember = true;
+  late UserRole _role;
+  bool _remember = false;
   bool _loading = false;
   String? _error;
 
   bool get _isDeveloper => _role == UserRole.developpeur;
 
   @override
+  void initState() {
+    super.initState();
+    _role = widget.initialRole;
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  void _selectRole(UserRole role) {
+    if (_loading || _role == role) return;
+    setState(() {
+      _role = role;
+      _error = null;
+    });
   }
 
   Future<void> _submit() async {
@@ -52,7 +66,8 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() => _loading = true);
     try {
-      await widget.deps.auth.login(_role, _email.text, _password.text, remember: _remember);
+      await widget.deps.auth.login(_role, _email.text, _password.text,
+          remember: _remember);
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
@@ -66,13 +81,19 @@ class _LoginScreenState extends State<LoginScreen> {
     final Widget screen = _isDeveloper
         ? SignupDeveloperScreen(deps: widget.deps)
         : SignupOrganisationScreen(deps: widget.deps);
-    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => screen));
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
       pushed: Navigator.of(context).canPop(),
+      header: _LoginRoleSelector(
+        role: _role,
+        enabled: !_loading,
+        onChanged: _selectRole,
+      ),
       icon: _isDeveloper ? null : Icons.business,
       title: _isDeveloper ? 'Content de vous revoir' : 'Connexion organisation',
       subtitle: _isDeveloper
@@ -83,16 +104,6 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _RoleTabs(
-              key: const Key('login-role'),
-              role: _role,
-              enabled: !_loading,
-              onChanged: (role) => setState(() {
-                _role = role;
-                _error = null;
-              }),
-            ),
-            const SizedBox(height: 20),
             if (_error != null) ...[
               ErrorBanner(_error!),
               const SizedBox(height: 20),
@@ -100,8 +111,11 @@ class _LoginScreenState extends State<LoginScreen> {
             AppTextField(
               key: const Key('login-email'),
               controller: _email,
-              label: _isDeveloper ? 'Adresse e-mail' : 'Adresse e-mail professionnelle',
-              hint: _isDeveloper ? 'vous@exemple.com' : 'contact@entreprise.com',
+              label: _isDeveloper
+                  ? 'Adresse e-mail'
+                  : 'Adresse e-mail professionnelle',
+              hint:
+                  _isDeveloper ? 'vous@exemple.com' : 'contact@entreprise.com',
               icon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
@@ -119,7 +133,9 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(height: 8),
             InkWell(
               key: const Key('login-remember'),
-              onTap: _loading ? null : () => setState(() => _remember = !_remember),
+              onTap: _loading
+                  ? null
+                  : () => setState(() => _remember = !_remember),
               borderRadius: BorderRadius.circular(8),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
@@ -127,9 +143,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Checkbox(
                       value: _remember,
-                      onChanged: _loading ? null : (value) => setState(() => _remember = value ?? false),
+                      onChanged: _loading
+                          ? null
+                          : (value) =>
+                              setState(() => _remember = value ?? false),
                     ),
-                    const Text('Se souvenir de moi', style: TextStyle(fontSize: 14)),
+                    const Text('Se souvenir de moi',
+                        style: TextStyle(fontSize: 14)),
                   ],
                 ),
               ),
@@ -144,7 +164,9 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: 24),
             SwitchAuthLink(
-              question: _isDeveloper ? 'Pas encore de compte ?' : 'Votre organisation n’a pas encore de compte ?',
+              question: _isDeveloper
+                  ? 'Pas encore de compte ?'
+                  : 'Votre organisation n’a pas encore de compte ?',
               action: 'Inscrivez-vous',
               actionKey: const Key('login-signup'),
               onPressed: _loading ? null : _openSignup,
@@ -156,10 +178,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-/// Choix du type de compte (équivalent des deux pages de connexion du site web).
-class _RoleTabs extends StatelessWidget {
-  const _RoleTabs({
-    super.key,
+/// Sélecteur de rôle en haut du formulaire de connexion, fidèle au web
+/// (`LoginRoleSelector.jsx`).
+class _LoginRoleSelector extends StatelessWidget {
+  const _LoginRoleSelector({
     required this.role,
     required this.enabled,
     required this.onChanged,
@@ -171,45 +193,109 @@ class _RoleTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: brandSoft,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        children: [
-          Expanded(child: _tab(UserRole.developpeur, 'Développeur', Icons.code)),
-          Expanded(child: _tab(UserRole.organisation, 'Organisation', Icons.business)),
-        ],
-      ),
-    );
-  }
-
-  Widget _tab(UserRole value, String label, IconData icon) {
-    final selected = role == value;
-    return Material(
-      color: selected ? brandColor : Colors.transparent,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: enabled ? () => onChanged(value) : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+    final isOrganisation = role == UserRole.organisation;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'Se connecter en tant que',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: inkColor,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: canvasColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: lineColor),
+          ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 18, color: selected ? Colors.white : brandColor),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : brandColor,
+              Expanded(
+                child: _RoleTab(
+                  key: const Key('login-role-developer'),
+                  label: 'Développeur',
+                  selected: !isOrganisation,
+                  enabled: enabled,
+                  onTap: () => onChanged(UserRole.developpeur),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: _RoleTab(
+                  key: const Key('login-role-organisation'),
+                  label: 'Organisation',
+                  selected: isOrganisation,
+                  enabled: enabled,
+                  onTap: () => onChanged(UserRole.organisation),
                 ),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RoleTab extends StatelessWidget {
+  const _RoleTab({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: selected
+              ? const [
+                  BoxShadow(
+                    color: Color(0x0D000000),
+                    blurRadius: 2,
+                    offset: Offset(0, 1),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          child: InkWell(
+            onTap: enabled ? onTap : null,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? brandColor : mutedColor,
+                ),
+              ),
+            ),
           ),
         ),
       ),

@@ -73,15 +73,4 @@ public class MessageService {
                 ))
                 .toList();
     }
-
-    @Transactional
-    public MessageResponse markAsRead(Long developerId, Long messageId) {
-        Message message = messages.findByIdAndRecipientDeveloperId(messageId, developerId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Message introuvable."
-                ));
-        message.markAsRead();
-        return MessageResponse.from(message);
-    }
 }

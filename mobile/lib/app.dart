@@ -50,6 +50,9 @@ class _DevOnDeckAppState extends State<DevOnDeckApp> {
     _lastStatus = auth.status;
     _lastRole = role;
     if (!changed) return;
+    if (auth.status == AuthStatus.authenticated) {
+      widget.deps.pushService.syncTokenWithBackend();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _navigatorKey.currentState?.popUntil((route) => route.isFirst);
     });
@@ -80,6 +83,7 @@ class _DevOnDeckAppState extends State<DevOnDeckApp> {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       navigatorKey: _navigatorKey,
+      scaffoldMessengerKey: widget.deps.pushService.messengerKey,
       home: ListenableBuilder(
         listenable: widget.deps.auth,
         builder: (context, _) => _homeFor(widget.deps.auth),

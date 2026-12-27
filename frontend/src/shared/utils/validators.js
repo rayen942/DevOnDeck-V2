@@ -1,4 +1,3 @@
-// ST-27 à ST-34 : validation côté interface avant l’envoi des identifiants.
 export const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 /** Score de 0 à 4 : longueur, majuscule + minuscule, chiffre, caractère spécial. */

@@ -27,6 +27,11 @@ public class OrganisationApplicationsController {
         return applicationService.listForOrganisation(principal.id());
     }
 
+    @GetMapping("/pending-count")
+    public long pendingCount(@AuthenticationPrincipal JwtPrincipal principal) {
+        return applicationService.countPendingForOrganisation(principal.id());
+    }
+
     @PutMapping("/{id}/status")
     public ApplicationResponse updateStatus(
             @AuthenticationPrincipal JwtPrincipal principal,

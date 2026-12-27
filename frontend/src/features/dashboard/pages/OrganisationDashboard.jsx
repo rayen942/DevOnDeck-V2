@@ -6,7 +6,6 @@ import Footer from '../../../shared/components/layout/Footer.jsx';
 import Button, { buttonClasses } from '../../../shared/components/ui/Button.jsx';
 import Card from '../../../shared/components/ui/Card.jsx';
 import { getDashboardStats } from '../api/dashboardService.js';
-import { listOffres } from '../../offres/api/offresService.js';
 
 const statCards = [
   {
@@ -14,12 +13,6 @@ const statCards = [
     label: 'Offres publiées',
     icon: BriefcaseBusiness,
     description: 'Offres gérées par votre organisation',
-  },
-  {
-    key: 'applicationsReceived',
-    label: 'Candidatures reçues',
-    icon: UsersRound,
-    description: 'Candidatures reçues sur vos offres',
   },
   {
     key: 'candidatesContacted',
@@ -37,7 +30,6 @@ const statCards = [
 
 export default function OrganisationDashboard() {
   const [stats, setStats] = useState(null);
-  const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
@@ -47,13 +39,9 @@ export default function OrganisationDashboard() {
     setLoading(true);
     setError('');
 
-    Promise.all([
-      getDashboardStats({ signal: controller.signal }),
-      listOffres({ signal: controller.signal }),
-    ])
-      .then(([result, organisationOffers]) => {
+    getDashboardStats({ signal: controller.signal })
+      .then((result) => {
         if (!controller.signal.aborted) setStats(result);
-        if (!controller.signal.aborted) setOffers(organisationOffers);
       })
       .catch((loadError) => {
         if (controller.signal.aborted || loadError?.name === 'AbortError') return;
@@ -94,7 +82,7 @@ export default function OrganisationDashboard() {
 
         {!loading && !error && stats && (
           <>
-            <section aria-label="Statistiques de recrutement" className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <section aria-label="Statistiques de recrutement" className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {statCards.map(({ key, label, icon: Icon, description }) => (
                 <Card key={key} className="p-6">
                   <div className="flex items-start justify-between gap-4">
@@ -109,35 +97,6 @@ export default function OrganisationDashboard() {
                   <p className="mt-4 text-xs text-muted">{description}</p>
                 </Card>
               ))}
-            </section>
-
-            <section aria-labelledby="published-offers-title" className="mt-10">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="published-offers-title" className="text-xl font-bold">
-                  Mes offres publiées
-                </h2>
-                <Link to="/organisation/offres" className={buttonClasses('outline')}>
-                  Gérer mes offres
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-              {offers.length === 0 ? (
-                <Card className="mt-4 p-6 text-sm text-muted">
-                  Vous n’avez pas encore publié d’offre.
-                </Card>
-              ) : (
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {offers.map((offer) => (
-                    <Card key={offer.id} className="p-5">
-                      <h3 className="font-bold">{offer.title}</h3>
-                      <p className="mt-2 text-sm text-muted">
-                        {[offer.secteur, offer.ville].filter(Boolean).join(' · ') ||
-                          'Informations complémentaires non renseignées'}
-                      </p>
-                    </Card>
-                  ))}
-                </div>
-              )}
             </section>
 
             <section aria-labelledby="recruitment-actions-title" className="mt-10">

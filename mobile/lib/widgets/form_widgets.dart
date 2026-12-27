@@ -12,6 +12,7 @@ class AuthScaffold extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.child,
+    this.header,
     this.icon,
     this.pushed = false,
   });
@@ -19,6 +20,9 @@ class AuthScaffold extends StatelessWidget {
   final String title;
   final String subtitle;
   final Widget child;
+
+  /// Contenu affiché tout en haut de la carte (ex. sélecteur de rôle).
+  final Widget? header;
 
   /// Pastille d'icône affichée au-dessus du titre (facultative).
   final IconData? icon;
@@ -52,6 +56,10 @@ class AuthScaffold extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              if (header != null) ...[
+                                header!,
+                                const SizedBox(height: 24),
+                              ],
                               if (icon != null) ...[
                                 Align(
                                   alignment: Alignment.centerLeft,
@@ -72,7 +80,8 @@ class AuthScaffold extends StatelessWidget {
                               const SizedBox(height: 8),
                               Text(
                                 subtitle,
-                                style: const TextStyle(fontSize: 16, color: mutedColor),
+                                style: const TextStyle(
+                                    fontSize: 16, color: mutedColor),
                               ),
                               const SizedBox(height: 28),
                               child,
@@ -117,7 +126,10 @@ class _DecorationIcons extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: const Color(0x240A66C2)),
               boxShadow: const [
-                BoxShadow(color: Color(0x170A66C2), blurRadius: 20, offset: Offset(0, 8)),
+                BoxShadow(
+                    color: Color(0x170A66C2),
+                    blurRadius: 20,
+                    offset: Offset(0, 8)),
               ],
             ),
             child: Icon(icon, color: brandColor, size: 20),
@@ -141,7 +153,8 @@ class FieldShell extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: inkColor),
+          style: const TextStyle(
+              fontSize: 14, fontWeight: FontWeight.w600, color: inkColor),
         ),
         const SizedBox(height: 6),
         child,
@@ -163,6 +176,8 @@ class AppTextField extends StatelessWidget {
     this.textInputAction = TextInputAction.next,
     this.textCapitalization = TextCapitalization.none,
     this.autocorrect = true,
+    this.onChanged,
+    this.maxLength,
   });
 
   final TextEditingController controller;
@@ -174,6 +189,8 @@ class AppTextField extends StatelessWidget {
   final TextInputAction textInputAction;
   final TextCapitalization textCapitalization;
   final bool autocorrect;
+  final ValueChanged<String>? onChanged;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -185,9 +202,15 @@ class AppTextField extends StatelessWidget {
         textInputAction: textInputAction,
         textCapitalization: textCapitalization,
         autocorrect: autocorrect,
+        onChanged: onChanged,
+        maxLength: maxLength,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         validator: validator,
-        decoration: InputDecoration(hintText: hint, prefixIcon: Icon(icon)),
+        decoration: InputDecoration(
+          hintText: hint,
+          prefixIcon: Icon(icon),
+          counterText: maxLength == null ? null : '',
+        ),
       ),
     );
   }
@@ -213,7 +236,7 @@ class ErrorBanner extends StatelessWidget {
         child: Text(
           message,
           style: const TextStyle(
-            color: Color(0xFFB91C1C),
+            color: errorRed,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -243,12 +266,14 @@ class SuccessView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(Icons.check_circle_outline, color: Color(0xFF16A34A), size: 56),
+        const Icon(Icons.check_circle_outline,
+            color: Color(0xFF16A34A), size: 56),
         const SizedBox(height: 16),
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: inkColor),
+          style: const TextStyle(
+              fontSize: 24, fontWeight: FontWeight.w800, color: inkColor),
         ),
         const SizedBox(height: 8),
         Text(
@@ -303,13 +328,18 @@ class _PasswordFieldState extends State<PasswordField> {
         validator: widget.validator,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         textInputAction: widget.textInputAction,
-        onFieldSubmitted: widget.onSubmitted == null ? null : (_) => widget.onSubmitted!(),
+        onFieldSubmitted:
+            widget.onSubmitted == null ? null : (_) => widget.onSubmitted!(),
         decoration: InputDecoration(
           hintText: widget.hint,
           prefixIcon: const Icon(Icons.lock_outline),
           suffixIcon: IconButton(
-            tooltip: _obscure ? 'Afficher le mot de passe' : 'Masquer le mot de passe',
-            icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+            tooltip: _obscure
+                ? 'Afficher le mot de passe'
+                : 'Masquer le mot de passe',
+            icon: Icon(_obscure
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined),
             onPressed: () => setState(() => _obscure = !_obscure),
           ),
         ),
@@ -331,7 +361,8 @@ class PasswordStrengthMeter extends StatelessWidget {
       builder: (context, _) {
         final password = controller.text;
         if (password.isEmpty) return const SizedBox.shrink();
-        final label = Validators.passwordStrengthLabel(Validators.passwordScore(password));
+        final label = Validators.passwordStrengthLabel(
+            Validators.passwordScore(password));
         final double fraction;
         final Color barColor;
         final Color textColor;
@@ -368,7 +399,10 @@ class PasswordStrengthMeter extends StatelessWidget {
               Text(
                 'Force du mot de passe : $label',
                 key: const Key('password-strength-label'),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: textColor),
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: textColor),
               ),
             ],
           ),
@@ -380,7 +414,7 @@ class PasswordStrengthMeter extends StatelessWidget {
 
 /// Liste déroulante avec étiquette, icône et validation.
 /// Si [emptyOption] est fourni, il ajoute un choix « aucune valeur » (valeur '').
-class DropdownField extends StatelessWidget {
+class DropdownField extends StatefulWidget {
   const DropdownField({
     super.key,
     required this.label,
@@ -390,6 +424,8 @@ class DropdownField extends StatelessWidget {
     this.hint = 'Sélectionnez',
     this.validator,
     this.emptyOption,
+    this.initialValue,
+    this.enabled = true,
   });
 
   final String label;
@@ -399,41 +435,74 @@ class DropdownField extends StatelessWidget {
   final String hint;
   final String? Function(String?)? validator;
   final String? emptyOption;
+  final String? initialValue;
+  final bool enabled;
 
+  @override
+  State<DropdownField> createState() => _DropdownFieldState();
+}
+
+class _DropdownFieldState extends State<DropdownField> {
   @override
   Widget build(BuildContext context) {
     return FieldShell(
-      label: label,
+      key: widget.key,
+      label: widget.label,
       child: FormField<String>(
-        validator: validator,
+        initialValue: widget.initialValue,
+        validator: widget.validator,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         builder: (state) {
-          return InputDecorator(
+          return TextFormField(
+            readOnly: true,
+            enabled: widget.enabled,
+            controller: TextEditingController(text: state.value ?? widget.hint),
+            style: TextStyle(
+              color: state.value == null ? const Color(0xFF9CA3AF) : inkColor,
+            ),
             decoration: InputDecoration(
-              prefixIcon: Icon(icon),
+              prefixIcon: Icon(widget.icon),
+              suffixIcon: const Icon(Icons.arrow_drop_down),
               errorText: state.errorText,
             ),
-            isEmpty: false,
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                value: state.value,
-                hint: Text(hint, style: const TextStyle(color: Color(0xFF9CA3AF))),
-                items: [
-                  if (emptyOption != null)
-                    DropdownMenuItem<String>(value: '', child: Text(emptyOption!)),
-                  for (final item in items)
-                    DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(item, overflow: TextOverflow.ellipsis),
-                    ),
-                ],
-                onChanged: (value) {
-                  state.didChange(value);
-                  onChanged(value);
-                },
-              ),
-            ),
+            onTap: widget.enabled
+                ? () async {
+                    final value = await showModalBottomSheet<String>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (sheetContext) => SafeArea(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight:
+                                MediaQuery.sizeOf(sheetContext).height * 0.8,
+                          ),
+                          child: ListView(
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            children: [
+                              if (widget.emptyOption != null)
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(sheetContext, ''),
+                                  child: Text(widget.emptyOption!),
+                                ),
+                              for (final item in widget.items)
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(sheetContext, item),
+                                  child: Text(item),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                    if (value != null) {
+                      state.didChange(value);
+                      widget.onChanged(value);
+                    }
+                  }
+                : null,
           );
         },
       ),
@@ -452,8 +521,9 @@ class TermsField extends StatelessWidget {
     const link = TextStyle(color: brandColor, fontWeight: FontWeight.w600);
     return FormField<bool>(
       initialValue: false,
-      validator: (value) =>
-          value == true ? null : 'Vous devez accepter les conditions pour continuer.',
+      validator: (value) => value == true
+          ? null
+          : 'Vous devez accepter les conditions pour continuer.',
       builder: (state) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -507,7 +577,7 @@ class SubmitButton extends StatelessWidget {
 
   final String label;
   final bool loading;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   /// Texte affiché pendant le chargement (par défaut, [label]).
   final String? loadingLabel;
@@ -524,7 +594,8 @@ class SubmitButton extends StatelessWidget {
                 const SizedBox(
                   height: 20,
                   width: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2.5, color: Colors.white),
                 ),
                 const SizedBox(width: 8),
                 Text(loadingLabel ?? label),
@@ -577,6 +648,7 @@ void showFormErrorSnackBar(BuildContext context) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
-      const SnackBar(content: Text('Veuillez corriger les champs signalés en rouge.')),
+      const SnackBar(
+          content: Text('Veuillez corriger les champs signalés en rouge.')),
     );
 }

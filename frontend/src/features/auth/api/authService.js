@@ -1,52 +1,24 @@
+import { apiRequest } from '../../../shared/api/apiClient.js';
 import { clearAuthSession, getAuthSession } from './authSession.js';
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '');
-
-// US-04 à US-06 : centralise les requêtes d’authentification et leurs erreurs HTTP.
-async function postJson(path, payload, fallbackMessage, token) {
-  let response;
-  try {
-    response = await fetch(`${apiBaseUrl}${path}`, {
-      method: 'POST',
-      headers: {
-        ...(payload !== null ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      ...(payload !== null ? { body: JSON.stringify(payload) } : {}),
-    });
-  } catch {
-    throw new Error('Impossible de contacter le serveur.');
-  }
-
-  let result = null;
-  if (response.headers.get('content-type')?.includes('application/json')) {
-    try {
-      result = await response.json();
-    } catch {
-      result = null;
-    }
-  }
-
-  if (!response.ok) {
-    throw new Error(result?.message || fallbackMessage);
-  }
-
-  return result;
+function postJson(path, payload, fallbackMessage, token) {
+  return apiRequest(path, {
+    method: 'POST',
+    auth: false,
+    token,
+    body: payload,
+    networkErrorMessage: 'Impossible de contacter le serveur.',
+    fallbackMessage,
+  });
 }
 
 export async function refreshAuthSession() {
   const session = getAuthSession();
   if (!session) throw new Error('Votre session a expiré. Veuillez vous reconnecter.');
-  return postJson(
-    '/api/auth/refresh',
-    null,
-    'Impossible de renouveler la session.',
-    session.token
-  );
+  return postJson('/api/auth/refresh', null, 'Impossible de renouveler la session.', session.token);
 }
 
 export async function logoutAuthSession() {
-  // ST-46 à ST-52 : demande la révocation côté API avant d’effacer les données locales.
   const session = getAuthSession();
   if (!session) {
     clearAuthSession();
@@ -57,24 +29,23 @@ export async function logoutAuthSession() {
   clearAuthSession();
 }
 
-export async function loginDeveloppeur({ email, password }) {
+export function loginDeveloppeur({ email, password }) {
   return postJson('/api/developers/login', { email, password }, 'Connexion impossible.');
 }
 
-export async function signupDeveloppeur({ prenom, nom, title, city, email, password, terms }) {
+export function signupDeveloppeur({ prenom, nom, title, city, email, password, terms }) {
   return postJson(
     '/api/developers/register',
     { prenom, nom, title, city, email, password, terms },
-    'Impossible de créer le compte.'
+    'Impossible de créer le compte.',
   );
 }
 
-export async function loginOrganisation({ email, password }) {
-  // ST-27 à ST-34 : transmet les identifiants de l’organisation à l’API.
+export function loginOrganisation({ email, password }) {
   return postJson('/api/organisations/login', { email, password }, 'Connexion impossible.');
 }
 
-export async function signupOrganisation({
+export function signupOrganisation({
   raisonSociale,
   secteur,
   ville,
@@ -84,20 +55,23 @@ export async function signupOrganisation({
   confirmation,
   terms,
 }) {
-  return postJson('/api/organisations/register', {
-    raisonSociale,
-    secteur,
-    ville,
-    siteWeb,
-    email,
-    password,
-    confirmation,
-    terms,
-  }, 'Impossible de créer le compte organisation.');
+  return postJson(
+    '/api/organisations/register',
+    {
+      raisonSociale,
+      secteur,
+      ville,
+      siteWeb,
+      email,
+      password,
+      confirmation,
+      terms,
+    },
+    'Impossible de créer le compte organisation.',
+  );
 }
 
 export function persistAuthSession({ token, role }, remember) {
-  // ST-35 à ST-45 : stocke le JWT et le rôle dans le stockage choisi par l’utilisateur.
   if (!token || !role) {
     throw new Error('La réponse de connexion est incomplète.');
   }

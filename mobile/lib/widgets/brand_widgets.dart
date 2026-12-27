@@ -11,45 +11,48 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: light ? Colors.white : brandColor,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            'D',
-            style: TextStyle(
-              color: light ? brandColor : Colors.white,
-              fontSize: size * 0.5,
-              fontWeight: FontWeight.w800,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: light ? Colors.white : brandColor,
+              borderRadius: BorderRadius.circular(8),
             ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Text.rich(
-          TextSpan(
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.3,
-              color: light ? Colors.white : inkColor,
-            ),
-            children: [
-              const TextSpan(text: 'DevOn'),
-              TextSpan(
-                text: 'Deck',
-                style: TextStyle(color: light ? const Color(0xCCFFFFFF) : brandColor),
+            child: Text(
+              'D',
+              style: TextStyle(
+                color: light ? brandColor : Colors.white,
+                fontSize: size * 0.5,
+                fontWeight: FontWeight.w800,
               ),
-            ],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Text.rich(
+            TextSpan(
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
+                color: light ? Colors.white : inkColor,
+              ),
+              children: [
+                const TextSpan(text: 'DevOn'),
+                TextSpan(
+                  text: 'Deck',
+                  style: TextStyle(color: light ? const Color(0xCCFFFFFF) : brandColor),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -70,7 +73,16 @@ class AuthBackground extends StatelessWidget {
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: Alignment(-0.8, -0.8),
+                center: Alignment(-0.64, -0.56),
+                radius: 1.0,
+                colors: [Color(0x73BFDBFE), Color(0x00BFDBFE)],
+              ),
+            ),
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(0.64, 0.56),
                 radius: 1.0,
                 colors: [Color(0x61BFDBFE), Color(0x00BFDBFE)],
               ),
@@ -79,9 +91,18 @@ class AuthBackground extends StatelessWidget {
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: Alignment(0.8, 0.7),
+                center: Alignment(0.16, -0.84),
                 radius: 1.0,
-                colors: [Color(0x3867E8F9), Color(0x0067E8F9)],
+                colors: [Color(0x29C4B5FD), Color(0x00C4B5FD)],
+              ),
+            ),
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(-0.04, 0.12),
+                radius: 1.0,
+                colors: [Color(0x213B82F6), Color(0x003B82F6)],
               ),
             ),
           ),
@@ -127,7 +148,11 @@ class AppCard extends StatelessWidget {
         border: Border.all(color: glow ? const Color(0x1F0A66C2) : lineColor),
         boxShadow: glow ? _glowShadow : _cardShadow,
       ),
-      child: child,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: child,
+      ),
     );
   }
 }

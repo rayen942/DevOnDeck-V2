@@ -10,14 +10,6 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     boolean existsByDeveloperIdAndJobOfferId(Long developerId, Long jobOfferId);
 
     @Query("""
-            select count(application)
-            from JobApplication application, JobOffer offer
-            where application.jobOfferId = offer.id
-              and offer.organisationId = :organisationId
-            """)
-    long countByOrganisationId(@Param("organisationId") Long organisationId);
-
-    @Query("""
             select new com.devondeck.api.application.ApplicationResponse(
                 application.id,
                 application.jobOfferId,
@@ -55,6 +47,15 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     List<OrganisationApplicationResponse> findResponsesByOrganisationId(
             @Param("organisationId") Long organisationId
     );
+
+    @Query("""
+            select count(application)
+            from JobApplication application, JobOffer offer
+            where offer.id = application.jobOfferId
+              and offer.organisationId = :organisationId
+              and application.status = com.devondeck.api.application.ApplicationStatus.PENDING
+            """)
+    long countPendingByOrganisationId(@Param("organisationId") Long organisationId);
 
     Optional<JobApplication> findById(Long id);
 }

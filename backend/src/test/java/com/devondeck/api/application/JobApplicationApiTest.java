@@ -146,6 +146,37 @@ class JobApplicationApiTest {
     }
 
     @Test
+    void pendingCountTracksOnlyApplicationsAwaitingOrganisationReview() throws Exception {
+        mockMvc.perform(get("/api/organisation/applications/pending-count")
+                        .header(HttpHeaders.AUTHORIZATION, organisationBearer(organisation)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(0));
+
+        long applicationId = apply(developer);
+
+        mockMvc.perform(get("/api/organisation/applications/pending-count")
+                        .header(HttpHeaders.AUTHORIZATION, organisationBearer(organisation)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(1));
+
+        mockMvc.perform(get("/api/organisation/applications/pending-count")
+                        .header(HttpHeaders.AUTHORIZATION, organisationBearer(otherOrganisation)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(0));
+
+        mockMvc.perform(put("/api/organisation/applications/" + applicationId + "/status")
+                        .header(HttpHeaders.AUTHORIZATION, organisationBearer(organisation))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"ACCEPTED\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/organisation/applications/pending-count")
+                        .header(HttpHeaders.AUTHORIZATION, organisationBearer(organisation)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(0));
+    }
+
+    @Test
     void preventsDuplicateApplicationsAndRejectsUnknownOffers() throws Exception {
         apply(developer);
 

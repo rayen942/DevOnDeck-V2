@@ -30,12 +30,14 @@ class _SignupDeveloperScreenState extends State<SignupDeveloperScreen> {
   bool _terms = false;
   bool _loading = false;
   bool _created = false;
+  String? _autoLoginError;
   String? _error;
 
   void _openLogin() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => LoginScreen(deps: widget.deps, initialRole: UserRole.developpeur),
+        builder: (_) =>
+            LoginScreen(deps: widget.deps, initialRole: UserRole.developpeur),
       ),
     );
   }
@@ -68,7 +70,51 @@ class _SignupDeveloperScreenState extends State<SignupDeveloperScreen> {
         password: _password.text,
         terms: _terms,
       );
-      if (mounted) setState(() => _created = true);
+      try {
+        await widget.deps.auth.login(
+          UserRole.developpeur,
+          _email.text,
+          _password.text,
+          remember: false,
+        );
+      } catch (error) {
+        if (mounted) {
+          setState(() {
+            _created = true;
+            _autoLoginError = error is ApiException
+                ? error.message
+                : 'Impossible de vous connecter automatiquement.';
+          });
+        }
+        return;
+      }
+
+      try {
+        final account = await widget.deps.profileService.getAccount();
+        if (account.profileId == null) {
+          await widget.deps.profileService.createProfile(
+            userId: account.id,
+            title: _title ?? '',
+            city: _city,
+          );
+        }
+      } on ApiException catch (error) {
+        widget.deps.pushService.messengerKey.currentState?.showSnackBar(
+          SnackBar(
+            content: Text(
+              'Votre compte est connecté, mais le profil n’a pas pu être préparé : ${error.message}',
+            ),
+          ),
+        );
+      } catch (_) {
+        widget.deps.pushService.messengerKey.currentState?.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Votre compte est connecté, mais le profil n’a pas pu être préparé.',
+            ),
+          ),
+        );
+      }
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
@@ -87,7 +133,9 @@ class _SignupDeveloperScreenState extends State<SignupDeveloperScreen> {
         subtitle: 'Bienvenue sur DevOnDeck !',
         child: SuccessView(
           title: 'Inscription réussie',
-          message: 'Votre compte développeur a bien été créé. Vous pouvez maintenant vous connecter.',
+          message: _autoLoginError == null
+              ? 'Votre compte est prêt, mais la connexion automatique a échoué.'
+              : 'Votre compte est prêt, mais la connexion automatique a échoué : $_autoLoginError',
           buttonLabel: 'Se connecter',
           onPressed: _openLogin,
         ),
@@ -141,7 +189,8 @@ class _SignupDeveloperScreenState extends State<SignupDeveloperScreen> {
               icon: Icons.work_outline,
               hint: 'Sélectionnez un titre',
               items: professionalTitles,
-              validator: (value) => Validators.notEmpty(value, 'Le titre professionnel est obligatoire.'),
+              validator: (value) => Validators.notEmpty(
+                  value, 'Le titre professionnel est obligatoire.'),
               onChanged: (value) => _title = value,
             ),
             const SizedBox(height: 20),
@@ -178,7 +227,8 @@ class _SignupDeveloperScreenState extends State<SignupDeveloperScreen> {
               key: const Key('signup-dev-confirmation'),
               controller: _confirmation,
               label: 'Confirmer le mot de passe',
-              validator: (value) => Validators.passwordConfirmation(value, _password.text),
+              validator: (value) =>
+                  Validators.passwordConfirmation(value, _password.text),
               textInputAction: TextInputAction.done,
             ),
             const SizedBox(height: 12),

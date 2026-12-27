@@ -10,12 +10,11 @@ import com.devondeck.api.developer.DeveloperProfileCv;
 import com.devondeck.api.developer.DeveloperProfileCvRepository;
 import com.devondeck.api.developer.DeveloperProfileRepository;
 import com.devondeck.api.developer.DeveloperRepository;
-import com.devondeck.api.developer.entity.Language;
-import com.devondeck.api.developer.entity.LanguageLevel;
-import com.devondeck.api.developer.entity.Skill;
-import com.devondeck.api.developer.entity.SkillType;
-import com.devondeck.api.developer.repository.LanguageRepository;
-import com.devondeck.api.developer.repository.SkillRepository;
+import com.devondeck.api.developer.ProfileLanguage;
+import com.devondeck.api.developer.ProfileLanguageRepository;
+import com.devondeck.api.developer.ProfileSkill;
+import com.devondeck.api.developer.ProfileSkillRepository;
+import com.devondeck.api.developer.SkillType;
 import com.devondeck.api.message.Message;
 import com.devondeck.api.message.MessageRepository;
 import com.devondeck.api.organisation.Organisation;
@@ -41,8 +40,8 @@ class DeveloperDashboardApiTest {
     @Autowired private DeveloperRepository developers;
     @Autowired private DeveloperProfileRepository profiles;
     @Autowired private DeveloperProfileCvRepository cvs;
-    @Autowired private LanguageRepository languages;
-    @Autowired private SkillRepository skills;
+    @Autowired private ProfileLanguageRepository languages;
+    @Autowired private ProfileSkillRepository skills;
     @Autowired private MessageRepository messages;
     @Autowired private OrganisationRepository organisations;
     @Autowired private JwtTokenService jwtTokenService;
@@ -71,9 +70,6 @@ class DeveloperDashboardApiTest {
         mockMvc.perform(get("/api/developer/dashboard")
                         .header(HttpHeaders.AUTHORIZATION, developerBearer()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.firstName").value("Camille"))
-                .andExpect(jsonPath("$.lastName").value("Martin"))
-                .andExpect(jsonPath("$.email").value(developer.getEmail()))
                 .andExpect(jsonPath("$.profileCompletionPercentage").value(0))
                 .andExpect(jsonPath("$.unreadMessages").value(1));
     }
@@ -89,8 +85,6 @@ class DeveloperDashboardApiTest {
         mockMvc.perform(get("/api/developer/dashboard")
                         .header(HttpHeaders.AUTHORIZATION, developerBearer()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Développeur Java"))
-                .andExpect(jsonPath("$.city").value("Tunis"))
                 .andExpect(jsonPath("$.profileCompletionPercentage").value(40))
                 .andExpect(jsonPath("$.unreadMessages").value(2));
     }
@@ -103,8 +97,8 @@ class DeveloperDashboardApiTest {
         profile.setLinkedinUrl("https://linkedin.com/in/camille");
         profile.setExperienceYears(5);
         profile = profiles.save(profile);
-        languages.save(new Language(profile, "Java", LanguageLevel.INTERMEDIAIRE));
-        skills.save(new Skill(profile, "Spring Boot", SkillType.FRAMEWORK));
+        languages.save(new ProfileLanguage(profile, "Java"));
+        skills.save(new ProfileSkill(profile, "Spring Boot", SkillType.FRAMEWORK));
         cvs.save(new DeveloperProfileCv(profile.getId(), "cv.pdf", new byte[] {1, 2, 3}));
 
         mockMvc.perform(get("/api/developer/dashboard")

@@ -17,6 +17,8 @@ Application Android (Flutter) **indépendante de la partie web** : elle vit dans
 
 Le profil développeur permet de modifier le titre et la ville, choisir jusqu'à cinq langages sans doublons, gérer les compétences sous forme de puces et enregistrer une biographie limitée à 500 caractères. Les formulaires d'offres valident les champs obligatoires et permettent de publier, modifier et supprimer une offre avec confirmation. Les erreurs API et les états de chargement et de liste vide sont affichés dans l'application.
 
+L'espace développeur comprend également le tableau de bord, les offres, le suivi des candidatures, la messagerie et les notifications. L'espace organisation permet de gérer les offres et candidatures, rechercher des développeurs et consulter son tableau de bord.
+
 ## Organisation du code
 
 - `lib/core/` : client HTTP (`api_client.dart`, jeton Bearer, gestion des erreurs et méthodes GET/POST/PUT/DELETE), validation (`validators.dart`), lecture du JWT (`jwt.dart`), URL de l'API (`config.dart`).
@@ -63,7 +65,7 @@ Prérequis : [Flutter](https://docs.flutter.dev/get-started/install) (avec Andro
 
        flutter run
 
-L'émulateur Android voit le `localhost` de l'ordinateur à l'adresse `10.0.2.2` : c'est l'URL utilisée par défaut (`http://10.0.2.2:8080`). Pour un téléphone réel (même réseau Wi-Fi que l'ordinateur) ou une autre URL :
+Dans un navigateur, l'application utilise `http://localhost:8080`. L'émulateur Android voit le `localhost` de l'ordinateur à l'adresse `10.0.2.2` : c'est l'URL utilisée par défaut (`http://10.0.2.2:8080`). Pour un téléphone réel (même réseau Wi-Fi que l'ordinateur) ou une autre URL :
 
     flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8080
 

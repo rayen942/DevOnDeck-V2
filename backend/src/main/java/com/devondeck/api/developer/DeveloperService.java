@@ -1,7 +1,5 @@
 package com.devondeck.api.developer;
 
-import com.devondeck.api.developer.dto.LanguageItem;
-import com.devondeck.api.developer.repository.LanguageRepository;
 import com.devondeck.api.joboffer.JobOffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -36,14 +34,14 @@ public class DeveloperService {
 
     private final DeveloperRepository developerRepository;
     private final DeveloperProfileRepository profileRepository;
-    private final LanguageRepository profileLanguageRepository;
+    private final ProfileLanguageRepository profileLanguageRepository;
     private final MatchingService matchingService;
     private final PasswordEncoder passwordEncoder;
 
     public DeveloperService(
             DeveloperRepository developerRepository,
             DeveloperProfileRepository profileRepository,
-            LanguageRepository profileLanguageRepository,
+            ProfileLanguageRepository profileLanguageRepository,
             MatchingService matchingService,
             PasswordEncoder passwordEncoder
     ) {
@@ -362,7 +360,7 @@ public class DeveloperService {
         if (profileIds.isEmpty()) {
             return languagesByProfileId;
         }
-        for (LanguageItem item : profileLanguageRepository.findLanguagesByProfileIds(profileIds)) {
+        for (ProfileLanguageItem item : profileLanguageRepository.findLanguagesByProfileIds(profileIds)) {
             languagesByProfileId
                     .computeIfAbsent(item.profileId(), ignored -> new ArrayList<>())
                     .add(item.language());

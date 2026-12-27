@@ -18,7 +18,7 @@ const { isOrganisationLoggedIn, clearAuthSession } = await import(
   '../src/features/auth/api/authSession.js'
 );
 const { fetchAvailableDevelopers, UnauthorizedDirectoryError } = await import(
-  '../src/services/developerDirectoryService.js'
+  '../src/features/developers/api/developerDirectoryService.js'
 );
 
 function makeValidToken(role = 'ORGANISATION', sub = '42') {
@@ -233,4 +233,56 @@ test('fetchAvailableDevelopers handles 401, 403, and network errors', async () =
     () => fetchAvailableDevelopers(),
     { message: 'Impossible de contacter le serveur. Vérifiez votre connexion et réessayez.' },
   );
+});
+
+test('fetchAvailableDevelopers works with frameworks only, libraries only, and both combined', async () => {
+  setSession('ORGANISATION');
+  const requestedUrls = [];
+
+  globalThis.fetch = async (url) => {
+    requestedUrls.push(url);
+    return new Response(
+      JSON.stringify({
+        content: [],
+        page: 0,
+        size: 12,
+        totalElements: 0,
+        totalPages: 0,
+        first: true,
+        last: true,
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
+  };
+
+  // Frameworks uniquement
+  await fetchAvailableDevelopers({ frameworks: ['React', 'Spring Boot'], page: 0, size: 12 });
+  assert.equal(new URL(requestedUrls[0]).searchParams.get('frameworks'), 'React,Spring Boot');
+
+  // Bibliothèques uniquement
+  await fetchAvailableDevelopers({ frameworks: ['Redux', 'Pandas'], page: 0, size: 12 });
+  assert.equal(new URL(requestedUrls[1]).searchParams.get('frameworks'), 'Redux,Pandas');
+
+  // Frameworks + Bibliothèques ensemble
+  await fetchAvailableDevelopers({
+    languages: ['TypeScript'],
+    frameworks: ['React', 'Redux'],
+    page: 0,
+    size: 12,
+  });
+  const combinedParams = new URL(requestedUrls[2]).searchParams;
+  assert.equal(combinedParams.get('languages'), 'TypeScript');
+  assert.equal(combinedParams.get('frameworks'), 'React,Redux');
+});
+
+test('DEVELOPER_FRAMEWORK_OPTIONS and DEVELOPER_LIBRARY_OPTIONS are distinct with no duplicates', async () => {
+  const { DEVELOPER_FRAMEWORK_OPTIONS, DEVELOPER_LIBRARY_OPTIONS } = await import(
+    '../src/shared/data/developerFilterOptions.js'
+  );
+  const fwLower = DEVELOPER_FRAMEWORK_OPTIONS.map((x) => x.toLowerCase());
+  const libLower = DEVELOPER_LIBRARY_OPTIONS.map((x) => x.toLowerCase());
+  assert.equal(fwLower.length, new Set(fwLower).size);
+  assert.equal(libLower.length, new Set(libLower).size);
+  const overlap = DEVELOPER_FRAMEWORK_OPTIONS.filter((x) => libLower.includes(x.toLowerCase()));
+  assert.deepEqual(overlap, []);
 });

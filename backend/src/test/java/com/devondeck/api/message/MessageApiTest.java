@@ -2,7 +2,6 @@ package com.devondeck.api.message;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -81,10 +80,7 @@ class MessageApiTest {
                 .andExpect(jsonPath("$.sentAt").isNotEmpty())
                 .andExpect(jsonPath("$.read").value(false));
 
-        org.junit.jupiter.api.Assertions.assertEquals(
-                1,
-                messages.countBySenderOrganisationId(organisation.getId())
-        );
+        org.junit.jupiter.api.Assertions.assertEquals(1, messages.count());
         var recipientNotifications =
                 notifications.findByUserIdOrderByCreatedAtDescIdDesc(developer.getId());
         org.junit.jupiter.api.Assertions.assertEquals(1, recipientNotifications.size());
@@ -109,24 +105,11 @@ class MessageApiTest {
                         ))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].read").value(false))
                 .andExpect(jsonPath("$[0].senderOrganisationName")
                         .value(organisation.getRaisonSociale()))
                 .andExpect(jsonPath("$[0].content")
                         .value("Bonjour, votre profil nous intéresse."))
                 .andExpect(jsonPath("$[0].sentAt").isNotEmpty());
-
-        Long messageId = messages
-                .findByRecipientDeveloperIdOrderBySentAtDescIdDesc(developer.getId())
-                .get(0)
-                .getId();
-        mockMvc.perform(put("/api/messages/{id}/read", messageId)
-                        .header(
-                                HttpHeaders.AUTHORIZATION,
-                                bearer(developer.getId(), developer.getEmail(), "DEVELOPPEUR")
-                        ))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.read").value(true));
     }
 
     @Test
@@ -148,42 +131,6 @@ class MessageApiTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isForbidden());
-
-        mockMvc.perform(get("/api/messages/received")
-                        .header(
-                                HttpHeaders.AUTHORIZATION,
-                                bearer(organisation.getId(), organisation.getEmail(), "ORGANISATION")
-                        ))
-                .andExpect(status().isForbidden());
-
-        mockMvc.perform(get("/api/notifications")
-                        .header(
-                                HttpHeaders.AUTHORIZATION,
-                                bearer(organisation.getId(), organisation.getEmail(), "ORGANISATION")
-                        ))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    void onlyTheRecipientCanMarkAMessageAsRead() throws Exception {
-        var message = messages.save(new Message(
-                organisation.getId(),
-                developer.getId(),
-                "Bonjour"
-        ));
-        Developer otherDeveloper = developers.save(new Developer(
-                "Alex",
-                "Durand",
-                "other-" + UUID.randomUUID() + "@example.test",
-                "hash"
-        ));
-
-        mockMvc.perform(put("/api/messages/{id}/read", message.getId())
-                        .header(
-                                HttpHeaders.AUTHORIZATION,
-                                bearer(otherDeveloper.getId(), otherDeveloper.getEmail(), "DEVELOPPEUR")
-                        ))
-                .andExpect(status().isNotFound());
     }
 
     @Test

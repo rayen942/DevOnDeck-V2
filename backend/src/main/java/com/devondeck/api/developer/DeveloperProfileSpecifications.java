@@ -1,8 +1,5 @@
 package com.devondeck.api.developer;
 
-import com.devondeck.api.developer.entity.Language;
-import com.devondeck.api.developer.entity.Skill;
-import com.devondeck.api.developer.entity.SkillType;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
@@ -27,15 +24,15 @@ public final class DeveloperProfileSpecifications {
                 String pattern = "%" + escapeLikePattern(keyword.toLowerCase(Locale.ROOT)) + "%";
 
                 Subquery<Long> languageSubquery = query.subquery(Long.class);
-                Root<Language> languageRoot = languageSubquery.from(Language.class);
+                Root<ProfileLanguage> languageRoot = languageSubquery.from(ProfileLanguage.class);
                 languageSubquery.select(cb.literal(1L))
                         .where(
                                 cb.equal(languageRoot.get("profile").get("id"), root.get("id")),
-                                cb.like(cb.lower(languageRoot.get("name")), pattern, '\\')
+                                cb.like(cb.lower(languageRoot.get("language")), pattern, '\\')
                         );
 
                 Subquery<Long> skillSubquery = query.subquery(Long.class);
-                Root<Skill> skillRoot = skillSubquery.from(Skill.class);
+                Root<ProfileSkill> skillRoot = skillSubquery.from(ProfileSkill.class);
                 skillSubquery.select(cb.literal(1L))
                         .where(
                                 cb.equal(skillRoot.get("profile").get("id"), root.get("id")),
@@ -58,11 +55,11 @@ public final class DeveloperProfileSpecifications {
             List<Predicate> predicates = new ArrayList<>();
             for (String language : languages) {
                 Subquery<Long> subquery = query.subquery(Long.class);
-                Root<Language> languageRoot = subquery.from(Language.class);
+                Root<ProfileLanguage> languageRoot = subquery.from(ProfileLanguage.class);
                 subquery.select(cb.literal(1L))
                         .where(
                                 cb.equal(languageRoot.get("profile").get("id"), root.get("id")),
-                                cb.equal(cb.lower(languageRoot.get("name")), language.toLowerCase(Locale.ROOT))
+                                cb.equal(cb.lower(languageRoot.get("language")), language.toLowerCase(Locale.ROOT))
                         );
                 predicates.add(cb.exists(subquery));
             }
@@ -79,7 +76,7 @@ public final class DeveloperProfileSpecifications {
             List<Predicate> predicates = new ArrayList<>();
             for (String framework : frameworks) {
                 Subquery<Long> subquery = query.subquery(Long.class);
-                Root<Skill> skillRoot = subquery.from(Skill.class);
+                Root<ProfileSkill> skillRoot = subquery.from(ProfileSkill.class);
                 subquery.select(cb.literal(1L))
                         .where(
                                 cb.equal(skillRoot.get("profile").get("id"), root.get("id")),

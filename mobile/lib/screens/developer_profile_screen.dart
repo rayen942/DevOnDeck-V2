@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app_dependencies.dart';
@@ -7,6 +9,15 @@ import '../profile/developer_profile_service.dart';
 import '../theme.dart';
 import '../widgets/brand_widgets.dart';
 import '../widgets/form_widgets.dart';
+import 'profile_bio_section.dart';
+import 'profile_career_screen.dart';
+import 'profile_languages_section.dart';
+import 'profile_shared_widgets.dart';
+import 'profile_skills_section.dart';
+
+export 'profile_bio_section.dart';
+export 'profile_languages_section.dart';
+export 'profile_skills_section.dart';
 
 class DeveloperProfileScreen extends StatefulWidget {
   const DeveloperProfileScreen({super.key, required this.deps});
@@ -19,11 +30,32 @@ class DeveloperProfileScreen extends StatefulWidget {
 
 class _DeveloperProfileScreenState extends State<DeveloperProfileScreen> {
   late Future<_ProfileData> _profile;
+  final _personalFormKey = GlobalKey<FormState>();
+  final _personalFirstName = TextEditingController();
+  final _personalLastName = TextEditingController();
+  final _generalFormKey = GlobalKey<FormState>();
+  final _generalTitle = TextEditingController();
+  final _generalCity = TextEditingController();
+  bool _editingPersonal = false;
+  bool _savingPersonal = false;
+  String? _personalError;
+  bool _editingGeneral = false;
+  bool _savingGeneral = false;
+  String? _generalError;
 
   @override
   void initState() {
     super.initState();
     _profile = _load();
+  }
+
+  @override
+  void dispose() {
+    _personalFirstName.dispose();
+    _personalLastName.dispose();
+    _generalTitle.dispose();
+    _generalCity.dispose();
+    super.dispose();
   }
 
   Future<_ProfileData> _load() async {
@@ -32,7 +64,74 @@ class _DeveloperProfileScreenState extends State<DeveloperProfileScreen> {
     final profile = profileId == null
         ? null
         : await widget.deps.profileService.getProfile(profileId);
-    return _ProfileData(account: account, profile: profile);
+    return _createProfileData(account, profile);
+  }
+
+  _ProfileData _createProfileData(
+    DeveloperAccount account,
+    DeveloperProfile? profile,
+  ) {
+    if (profile == null) {
+      return _ProfileData(
+        account: account,
+        profile: null,
+        languages: Future.value(
+          const ProfileResult<List<String>>(value: []),
+        ),
+        skills: Future.value(
+          const ProfileResult<List<ProfileSkill>>(value: []),
+        ),
+        bio: Future.value(const ProfileResult<String>(value: '')),
+        completion: Future.value(0),
+      );
+    }
+    final service = widget.deps.profileService;
+    final languages = captureProfileRequest(service.getLanguages(profile.id));
+    final skills = captureProfileRequest(service.getSkills(profile.id));
+    final bio = captureProfileRequest(service.getBio(profile.id));
+    final completion = Future.wait<dynamic>([languages, skills, bio]).then(
+      (details) {
+        final languageResult = details[0] as ProfileResult<List<String>>;
+        final skillResult = details[1] as ProfileResult<List<ProfileSkill>>;
+        final bioResult = details[2] as ProfileResult<String>;
+        if (languageResult.error != null ||
+            skillResult.error != null ||
+            bioResult.error != null) {
+          return null;
+        }
+        final languageCount = languageResult.value!.length;
+        final skillCount = skillResult.value!.length;
+        final hasBio = bioResult.value!.trim().isNotEmpty;
+        var completed = 0;
+        if (account.prenom.trim().isNotEmpty && account.nom.trim().isNotEmpty) {
+          completed++;
+        }
+        if (profile.title.trim().isNotEmpty) completed++;
+        if (profile.city?.trim().isNotEmpty == true) completed++;
+        if (languageCount > 0) completed++;
+        if (skillCount > 0) completed++;
+        if (hasBio) completed++;
+        if (profile.githubUrl?.trim().isNotEmpty == true) completed++;
+        if (profile.linkedinUrl?.trim().isNotEmpty == true) completed++;
+        if (profile.experienceYears != null) completed++;
+        if (profile.hasCv) completed++;
+        return completed * 10;
+      },
+    );
+    return _ProfileData(
+      account: account,
+      profile: profile,
+      languages: languages,
+      skills: skills,
+      bio: bio,
+      completion: completion,
+    );
+  }
+
+  void _reload() {
+    setState(() {
+      _profile = _load();
+    });
   }
 
   Future<void> _openForm(_ProfileData data) async {
@@ -46,9 +145,7 @@ class _DeveloperProfileScreenState extends State<DeveloperProfileScreen> {
       ),
     );
     if (saved == true && mounted) {
-      setState(() {
-        _profile = _load();
-      });
+      _reload();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(data.profile == null
@@ -58,10 +155,94 @@ class _DeveloperProfileScreenState extends State<DeveloperProfileScreen> {
     }
   }
 
-  Future<void> _openDetails(Widget screen) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => screen),
-    );
+  void _openPersonalInfo(_ProfileData data) {
+    _personalFirstName.text = data.account.prenom;
+    _personalLastName.text = data.account.nom;
+    setState(() {
+      _personalError = null;
+      _editingPersonal = true;
+    });
+  }
+
+  bool _hasPersonalChanges(_ProfileData data) =>
+      _personalFirstName.text.trim() != data.account.prenom ||
+      _personalLastName.text.trim() != data.account.nom;
+
+  Future<void> _savePersonalInfo(_ProfileData data) async {
+    if (!_hasPersonalChanges(data)) return;
+    if (!(_personalFormKey.currentState?.validate() ?? false)) return;
+    setState(() {
+      _savingPersonal = true;
+      _personalError = null;
+    });
+    try {
+      final updatedAccount = await widget.deps.profileService.updateAccount(
+        prenom: _personalFirstName.text,
+        nom: _personalLastName.text,
+      );
+      if (!mounted) return;
+      setState(() {
+        _editingPersonal = false;
+        _profile = Future.value(
+          _createProfileData(updatedAccount, data.profile),
+        );
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Informations personnelles mises à jour.')),
+      );
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _personalError = error.message);
+    } finally {
+      if (mounted) setState(() => _savingPersonal = false);
+    }
+  }
+
+  void _startGeneralEdit(DeveloperProfile profile) {
+    _generalTitle.text = profile.title;
+    _generalCity.text = profile.city ?? '';
+    setState(() {
+      _generalError = null;
+      _editingGeneral = true;
+    });
+  }
+
+  bool _hasGeneralChanges(DeveloperProfile profile) =>
+      _generalTitle.text.trim() != profile.title ||
+      _generalCity.text.trim() != (profile.city ?? '');
+
+  Future<void> _saveGeneralInfo(_ProfileData data) async {
+    final profile = data.profile!;
+    if (!_hasGeneralChanges(profile)) return;
+    if (!(_generalFormKey.currentState?.validate() ?? false)) return;
+    setState(() {
+      _savingGeneral = true;
+      _generalError = null;
+    });
+    try {
+      final updatedProfile = await widget.deps.profileService.updateProfile(
+        profileId: profile.id,
+        title: _generalTitle.text,
+        city: _generalCity.text,
+        githubUrl: profile.githubUrl,
+        linkedinUrl: profile.linkedinUrl,
+        experienceYears: profile.experienceYears,
+      );
+      if (!mounted) return;
+      setState(() {
+        _editingGeneral = false;
+        _profile = Future.value(
+          _createProfileData(data.account, updatedProfile),
+        );
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profil mis à jour.')),
+      );
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _generalError = error.message);
+    } finally {
+      if (mounted) setState(() => _savingGeneral = false);
+    }
   }
 
   @override
@@ -77,7 +258,7 @@ class _DeveloperProfileScreenState extends State<DeveloperProfileScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
-              return _RetryError(
+              return ProfileRetryError(
                 error: snapshot.error,
                 onRetry: () {
                   setState(() {
@@ -91,71 +272,366 @@ class _DeveloperProfileScreenState extends State<DeveloperProfileScreen> {
             return ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        profile?.title ?? 'Votre profil n’est pas encore créé.',
-                        style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w700),
-                      ),
-                      if (profile?.city != null &&
-                          profile!.city!.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(profile.city!,
-                            style: const TextStyle(color: mutedColor)),
+                _identityCard(data),
+                const SizedBox(height: 16),
+                _personalInfoCard(data),
+                const SizedBox(height: 16),
+                if (profile == null)
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Vous n’avez pas encore de profil développeur.',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Créez votre profil pour présenter vos compétences et votre parcours.',
+                          style: TextStyle(color: mutedColor),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          key: const Key('profile-edit'),
+                          onPressed: () => _openForm(data),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Créer mon profil'),
+                        ),
                       ],
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
-                        key: const Key('profile-edit'),
-                        onPressed: () => _openForm(data),
-                        icon: Icon(
-                            profile == null ? Icons.add : Icons.edit_outlined),
-                        label: Text(profile == null
-                            ? 'Créer mon profil'
-                            : 'Modifier mon profil'),
-                      ),
-                    ],
-                  ),
-                ),
-                if (profile != null) ...[
+                    ),
+                  )
+                else ...[
+                  _generalInfoCard(data),
                   const SizedBox(height: 16),
-                  _ProfileAction(
+                  ProfileLanguagesScreen(
                     key: const Key('profile-languages'),
-                    icon: Icons.code,
-                    title: 'Langages principaux',
-                    subtitle: 'Choisir jusqu’à 5 langages',
-                    onTap: () => _openDetails(ProfileLanguagesScreen(
-                      profileId: profile.id,
-                      service: widget.deps.profileService,
-                    )),
+                    profileId: profile.id,
+                    service: widget.deps.profileService,
+                    embedded: true,
+                    onUpdated: _reload,
                   ),
-                  _ProfileAction(
+                  const SizedBox(height: 16),
+                  ProfileSkillsScreen(
                     key: const Key('profile-skills'),
-                    icon: Icons.stars_outlined,
-                    title: 'Compétences, frameworks et bibliothèques',
-                    subtitle: 'Ajouter ou supprimer des éléments',
-                    onTap: () => _openDetails(ProfileSkillsScreen(
-                      profileId: profile.id,
-                      service: widget.deps.profileService,
-                    )),
+                    profileId: profile.id,
+                    service: widget.deps.profileService,
+                    embedded: true,
+                    onUpdated: _reload,
                   ),
-                  _ProfileAction(
+                  const SizedBox(height: 16),
+                  ProfileBioScreen(
                     key: const Key('profile-bio'),
-                    icon: Icons.person_outline,
-                    title: 'Biographie',
-                    subtitle: 'Présentez-vous en 500 caractères maximum',
-                    onTap: () => _openDetails(ProfileBioScreen(
-                      profileId: profile.id,
-                      service: widget.deps.profileService,
-                    )),
+                    profileId: profile.id,
+                    service: widget.deps.profileService,
+                    embedded: true,
+                    onUpdated: _reload,
+                  ),
+                  const SizedBox(height: 16),
+                  ProfileCareerScreen(
+                    key: const Key('profile-career'),
+                    profile: profile,
+                    service: widget.deps.profileService,
+                    embedded: true,
+                    onProfileUpdated: (updated) {
+                      if (!mounted) return;
+                      setState(() {
+                        _profile = Future.value(
+                          _createProfileData(data.account, updated),
+                        );
+                      });
+                    },
                   ),
                 ],
               ],
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _identityCard(_ProfileData data) {
+    final profile = data.profile;
+    final initials =
+        '${data.account.prenom.trim().isNotEmpty ? data.account.prenom.trim()[0] : ''}'
+                '${data.account.nom.trim().isNotEmpty ? data.account.nom.trim()[0] : ''}'
+            .toUpperCase();
+    final displayName = '${data.account.prenom} ${data.account.nom}'.trim();
+    return AppCard(
+      child: Column(
+        children: [
+          CircleAvatar(
+            radius: 36,
+            backgroundColor: brandSoft,
+            child: Text(
+              initials.isEmpty ? 'DV' : initials,
+              style: const TextStyle(
+                color: brandColor,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            displayName.isEmpty ? data.account.email : displayName,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          ),
+          if (profile != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              profile.title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: mutedColor),
+            ),
+            if (profile.city?.trim().isNotEmpty == true)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  profile.city!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: mutedColor),
+                ),
+              ),
+            const SizedBox(height: 20),
+            FutureBuilder<int?>(
+              future: data.completion,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const LinearProgressIndicator();
+                }
+                if (snapshot.hasError || snapshot.data == null) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'La progression du profil est temporairement indisponible.',
+                        style: TextStyle(color: mutedColor),
+                      ),
+                      TextButton(
+                        onPressed: _reload,
+                        child: const Text('Réessayer'),
+                      ),
+                    ],
+                  );
+                }
+                final completion = snapshot.requireData!;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Complétion du profil',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text('$completion %'),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(value: completion / 100),
+                  ],
+                );
+              },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _personalInfoCard(_ProfileData data) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ProfileCardHeading(
+            title: 'Informations personnelles',
+            subtitle: 'Votre identité et votre adresse de compte',
+            icon: Icons.person_outline,
+            actionLabel: 'Modifier',
+            actionKey: const Key('profile-personal-edit'),
+            onAction: _editingPersonal ? null : () => _openPersonalInfo(data),
+          ),
+          const SizedBox(height: 16),
+          if (_editingPersonal)
+            Form(
+              key: _personalFormKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_personalError != null) ...[
+                    ErrorBanner(_personalError!),
+                    const SizedBox(height: 12),
+                  ],
+                  AppTextField(
+                    key: const Key('profile-first-name-field'),
+                    controller: _personalFirstName,
+                    label: 'Prénom',
+                    icon: Icons.person_outline,
+                    textCapitalization: TextCapitalization.words,
+                    maxLength: 100,
+                    onChanged: (_) => setState(() {}),
+                    validator: (value) =>
+                        Validators.personName(value, 'prénom'),
+                  ),
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    key: const Key('profile-last-name-field'),
+                    controller: _personalLastName,
+                    label: 'Nom',
+                    icon: Icons.person_outline,
+                    textCapitalization: TextCapitalization.words,
+                    maxLength: 100,
+                    onChanged: (_) => setState(() {}),
+                    validator: (value) => Validators.personName(value, 'nom'),
+                  ),
+                  const SizedBox(height: 16),
+                  InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'E-mail du compte',
+                      prefixIcon: Icon(Icons.email_outlined),
+                    ),
+                    child: SelectableText(data.account.email),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _savingPersonal
+                              ? null
+                              : () => setState(() => _editingPersonal = false),
+                          child: const Text('Annuler'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SubmitButton(
+                          key: const Key('profile-personal-save'),
+                          label: 'Enregistrer',
+                          loading: _savingPersonal,
+                          onPressed: _hasPersonalChanges(data)
+                              ? () => _savePersonalInfo(data)
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            ProfileValue(label: 'Prénom', value: data.account.prenom),
+            const SizedBox(height: 12),
+            ProfileValue(label: 'Nom', value: data.account.nom),
+            const SizedBox(height: 12),
+            ProfileValue(label: 'E-mail', value: data.account.email),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _generalInfoCard(_ProfileData data) {
+    final profile = data.profile!;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ProfileCardHeading(
+            title: 'Informations générales',
+            subtitle: 'Votre intitulé de poste et votre localisation',
+            icon: Icons.work_outline,
+            actionLabel: 'Modifier',
+            actionKey: const Key('profile-edit'),
+            onAction: _editingGeneral ? null : () => _startGeneralEdit(profile),
+          ),
+          const SizedBox(height: 16),
+          if (_editingGeneral)
+            Form(
+              key: _generalFormKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_generalError != null) ...[
+                    ErrorBanner(_generalError!),
+                    const SizedBox(height: 12),
+                  ],
+                  AppTextField(
+                    key: const Key('profile-title-field'),
+                    controller: _generalTitle,
+                    label: 'Titre professionnel',
+                    icon: Icons.work_outline,
+                    textCapitalization: TextCapitalization.sentences,
+                    maxLength: 100,
+                    onChanged: (_) => setState(() {}),
+                    validator: (value) => Validators.requiredText(
+                      value,
+                      requiredMessage:
+                          'Le titre professionnel est obligatoire.',
+                      max: 100,
+                      tooLong:
+                          'Le titre professionnel ne doit pas dépasser 100 caractères.',
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    key: const Key('profile-city-field'),
+                    controller: _generalCity,
+                    label: 'Ville (facultatif)',
+                    icon: Icons.location_on_outlined,
+                    textCapitalization: TextCapitalization.words,
+                    maxLength: 100,
+                    onChanged: (_) => setState(() {}),
+                    validator: (value) => Validators.maxLength(
+                      value,
+                      100,
+                      'La ville ne doit pas dépasser 100 caractères.',
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _savingGeneral
+                              ? null
+                              : () => setState(() => _editingGeneral = false),
+                          child: const Text('Annuler'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SubmitButton(
+                          key: const Key('profile-save'),
+                          label: 'Enregistrer',
+                          loading: _savingGeneral,
+                          onPressed: _hasGeneralChanges(profile)
+                              ? () => _saveGeneralInfo(data)
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            ProfileValue(label: 'Titre professionnel', value: profile.title),
+            const SizedBox(height: 12),
+            ProfileValue(
+              label: 'Ville',
+              value: profile.city?.trim().isNotEmpty == true
+                  ? profile.city!
+                  : 'Non renseignée',
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -211,6 +687,9 @@ class _DeveloperProfileFormScreenState
           profileId: widget.profile!.id,
           title: _title.text,
           city: _city.text,
+          githubUrl: widget.profile!.githubUrl,
+          linkedinUrl: widget.profile!.linkedinUrl,
+          experienceYears: widget.profile!.experienceYears,
         );
       }
       if (mounted) Navigator.of(context).pop(true);
@@ -288,507 +767,20 @@ class _DeveloperProfileFormScreenState
   }
 }
 
-class ProfileLanguagesScreen extends StatefulWidget {
-  const ProfileLanguagesScreen(
-      {super.key, required this.profileId, required this.service});
-
-  final int profileId;
-  final DeveloperProfileService service;
-
-  @override
-  State<ProfileLanguagesScreen> createState() => _ProfileLanguagesScreenState();
-}
-
-class _ProfileLanguagesScreenState extends State<ProfileLanguagesScreen> {
-  static const _options = [
-    'JavaScript',
-    'TypeScript',
-    'Python',
-    'Java',
-    'C#',
-    'C++',
-    'PHP',
-    'Dart',
-    'Kotlin',
-    'Swift',
-    'Go',
-    'Ruby',
-  ];
-
-  late Future<List<String>> _languages;
-  Set<String> _selected = {};
-  bool _initialized = false;
-  bool _saving = false;
-  String? _error;
-
-  List<String> get _allOptions => [
-        ...{..._options, ..._selected}
-      ];
-
-  @override
-  void initState() {
-    super.initState();
-    _languages = widget.service.getLanguages(widget.profileId);
-  }
-
-  Future<void> _save() async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await widget.service.updateLanguages(
-        widget.profileId,
-        _allOptions.where(_selected.contains).toList(),
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Langages enregistrés avec succès.')),
-        );
-      }
-    } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: canvasColor,
-      appBar: AppBar(title: const Text('Mes langages')),
-      body: FutureBuilder<List<String>>(
-        future: _languages,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return _RetryError(
-              error: snapshot.error,
-              onRetry: () {
-                setState(() {
-                  _languages = widget.service.getLanguages(widget.profileId);
-                });
-              },
-            );
-          }
-          if (!_initialized) {
-            _selected = snapshot.requireData.toSet();
-            _initialized = true;
-          }
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                        'Sélectionnez jusqu’à 5 langages (${_selected.length}/5).'),
-                    const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        for (final language in _allOptions)
-                          FilterChip(
-                            label: Text(language),
-                            selected: _selected.contains(language),
-                            onSelected: (selected) {
-                              if (selected && _selected.length >= 5) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                      content: Text(
-                                          'Vous ne pouvez pas ajouter plus de 5 langages.')),
-                                );
-                                return;
-                              }
-                              setState(() {
-                                if (selected) {
-                                  _selected.add(language);
-                                } else {
-                                  _selected.remove(language);
-                                }
-                              });
-                            },
-                          ),
-                      ],
-                    ),
-                    if (_error != null) ...[
-                      const SizedBox(height: 12),
-                      ErrorBanner(_error!),
-                    ],
-                    const SizedBox(height: 16),
-                    SubmitButton(
-                      key: const Key('languages-save'),
-                      label: 'Enregistrer les langages',
-                      loading: _saving,
-                      onPressed: _save,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class ProfileSkillsScreen extends StatefulWidget {
-  const ProfileSkillsScreen(
-      {super.key, required this.profileId, required this.service});
-
-  final int profileId;
-  final DeveloperProfileService service;
-
-  @override
-  State<ProfileSkillsScreen> createState() => _ProfileSkillsScreenState();
-}
-
-class _ProfileSkillsScreenState extends State<ProfileSkillsScreen> {
-  final _name = TextEditingController();
-  late Future<List<ProfileSkill>> _skills;
-  ProfileSkillType _type = ProfileSkillType.competence;
-  String? _error;
-  bool _saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _skills = widget.service.getSkills(widget.profileId);
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  Future<void> _add() async {
-    if (_name.text.trim().isEmpty) {
-      setState(() => _error = 'Le nom de la compétence est obligatoire.');
-      return;
-    }
-    if (_name.text.trim().length > 100) {
-      setState(() => _error =
-          'Le nom de la compétence ne doit pas dépasser 100 caractères.');
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await widget.service
-          .addSkill(widget.profileId, name: _name.text, type: _type);
-      _name.clear();
-      setState(() {
-        _skills = widget.service.getSkills(widget.profileId);
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Compétence ajoutée avec succès.')),
-        );
-      }
-    } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  Future<void> _remove(ProfileSkill skill) async {
-    setState(() => _error = null);
-    try {
-      await widget.service.removeSkill(widget.profileId, skill.id);
-      setState(() {
-        _skills = widget.service.getSkills(widget.profileId);
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Compétence supprimée.')),
-        );
-      }
-    } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.message);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: canvasColor,
-      appBar: AppBar(title: const Text('Mes compétences')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  key: const Key('skill-name-field'),
-                  controller: _name,
-                  maxLength: 100,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                      labelText: 'Nom', hintText: 'Ex. Flutter'),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<ProfileSkillType>(
-                  key: const Key('skill-type-field'),
-                  initialValue: _type,
-                  decoration: const InputDecoration(labelText: 'Type'),
-                  items: [
-                    for (final type in ProfileSkillType.values)
-                      DropdownMenuItem(value: type, child: Text(type.label)),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => _type = value);
-                  },
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  ErrorBanner(_error!),
-                ],
-                const SizedBox(height: 16),
-                SubmitButton(
-                  key: const Key('skill-add'),
-                  label: 'Ajouter',
-                  loading: _saving,
-                  onPressed: _add,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          FutureBuilder<List<ProfileSkill>>(
-            future: _skills,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return _RetryError(
-                  error: snapshot.error,
-                  onRetry: () {
-                    setState(() {
-                      _skills = widget.service.getSkills(widget.profileId);
-                    });
-                  },
-                );
-              }
-              final skills = snapshot.requireData;
-              if (skills.isEmpty) {
-                return const Center(child: Text('Aucune compétence ajoutée.'));
-              }
-              return AppCard(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    for (final skill in skills)
-                      InputChip(
-                        key: Key('skill-${skill.id}'),
-                        label: Text('${skill.name} · ${skill.type.label}'),
-                        onDeleted: () => _remove(skill),
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class ProfileBioScreen extends StatefulWidget {
-  const ProfileBioScreen(
-      {super.key, required this.profileId, required this.service});
-
-  final int profileId;
-  final DeveloperProfileService service;
-
-  @override
-  State<ProfileBioScreen> createState() => _ProfileBioScreenState();
-}
-
-class _ProfileBioScreenState extends State<ProfileBioScreen> {
-  final _bio = TextEditingController();
-  late Future<String> _loadedBio;
-  String? _error;
-  bool _saving = false;
-  bool _initialized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadedBio = widget.service.getBio(widget.profileId);
-  }
-
-  @override
-  void dispose() {
-    _bio.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await widget.service.updateBio(widget.profileId, _bio.text);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Biographie enregistrée avec succès.')),
-        );
-      }
-    } on ApiException catch (error) {
-      if (mounted) setState(() => _error = error.message);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: canvasColor,
-      appBar: AppBar(title: const Text('Ma biographie')),
-      body: FutureBuilder<String>(
-        future: _loadedBio,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return _RetryError(
-              error: snapshot.error,
-              onRetry: () {
-                setState(() {
-                  _loadedBio = widget.service.getBio(widget.profileId);
-                });
-              },
-            );
-          }
-          if (!_initialized) {
-            _bio.text = snapshot.requireData;
-            _initialized = true;
-          }
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextField(
-                      key: const Key('profile-bio-field'),
-                      controller: _bio,
-                      maxLength: 500,
-                      maxLines: 8,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        labelText: 'Biographie',
-                        hintText: 'Présentez votre parcours et vos objectifs.',
-                        alignLabelWithHint: true,
-                      ),
-                    ),
-                    if (_error != null) ...[
-                      const SizedBox(height: 12),
-                      ErrorBanner(_error!),
-                    ],
-                    const SizedBox(height: 16),
-                    SubmitButton(
-                      key: const Key('bio-save'),
-                      label: 'Enregistrer la biographie',
-                      loading: _saving,
-                      onPressed: _save,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _ProfileData {
-  const _ProfileData({required this.account, required this.profile});
+  const _ProfileData({
+    required this.account,
+    required this.profile,
+    required this.languages,
+    required this.skills,
+    required this.bio,
+    required this.completion,
+  });
 
   final DeveloperAccount account;
   final DeveloperProfile? profile;
-}
-
-class _ProfileAction extends StatelessWidget {
-  const _ProfileAction({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: AppCard(
-        child: Material(
-          color: Colors.transparent,
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: IconBadge(icon, size: 44),
-            title: Text(title,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(subtitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: onTap,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RetryError extends StatelessWidget {
-  const _RetryError({required this.error, required this.onRetry});
-
-  final Object? error;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final message = error is ApiException
-        ? (error as ApiException).message
-        : 'Une erreur est survenue pendant le chargement.';
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ErrorBanner(message),
-            const SizedBox(height: 12),
-            OutlinedButton(onPressed: onRetry, child: const Text('Réessayer')),
-          ],
-        ),
-      ),
-    );
-  }
+  final Future<ProfileResult<List<String>>> languages;
+  final Future<ProfileResult<List<ProfileSkill>>> skills;
+  final Future<ProfileResult<String>> bio;
+  final Future<int?> completion;
 }

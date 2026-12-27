@@ -8,6 +8,7 @@ class Offre {
     required this.skills,
     this.secteur,
     this.ville,
+    this.createdAt,
   });
 
   final int id;
@@ -16,14 +17,24 @@ class Offre {
   final List<String> skills;
   final String? secteur;
   final String? ville;
+  final DateTime? createdAt;
 
   factory Offre.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     final title = json['title'];
     final description = json['description'];
     final skills = json['skills'];
+    final createdAtValue = json['createdAt'];
     if (id is! num || title is! String || description is! String || skills is! List) {
       throw ApiException('La réponse de l’offre est invalide.');
+    }
+    final createdAt = createdAtValue == null
+        ? null
+        : createdAtValue is String
+            ? DateTime.tryParse(createdAtValue)
+            : null;
+    if (createdAtValue != null && createdAt == null) {
+      throw ApiException('La date de publication de l’offre est invalide.');
     }
     return Offre(
       id: id.toInt(),
@@ -32,6 +43,7 @@ class Offre {
       skills: skills.map((value) => value as String).toList(),
       secteur: json['secteur'] as String?,
       ville: json['ville'] as String?,
+      createdAt: createdAt,
     );
   }
 }

@@ -14,7 +14,10 @@ public class JobOfferService {
     private final JobOfferRepository offers;
     private final OrganisationRepository organisations;
 
-    public JobOfferService(JobOfferRepository offers, OrganisationRepository organisations) {
+    public JobOfferService(
+            JobOfferRepository offers,
+            OrganisationRepository organisations
+    ) {
         this.offers = offers;
         this.organisations = organisations;
     }
@@ -58,7 +61,7 @@ public class JobOfferService {
                     String organisationName = organisationNames.get(offer.getOrganisationId());
                     if (organisationName == null) {
                         throw new IllegalStateException(
-                                "L’organisation de l’offre " + offer.getId() + " est introuvable."
+                                "L'organisation de l'offre " + offer.getId() + " est introuvable."
                         );
                     }
                     return new DeveloperJobOfferResponse(

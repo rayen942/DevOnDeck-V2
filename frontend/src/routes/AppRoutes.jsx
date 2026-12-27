@@ -4,8 +4,8 @@ import SignupDeveloppeur from '../features/auth/pages/SignupDeveloppeur.jsx';
 import LoginOrganisation from '../features/auth/pages/LoginOrganisation.jsx';
 import SignupOrganisation from '../features/auth/pages/SignupOrganisation.jsx';
 import Home from '../features/home/pages/Home.jsx';
-import ProfilDeveloppeur from '../pages/profil/ProfilDeveloppeur.jsx';
-import ProfilCreation from '../pages/profil/ProfilCreation.jsx';
+import ProfilDeveloppeur from '../features/profile/pages/ProfilDeveloppeur.jsx';
+import ProfilCreation from '../features/profile/pages/ProfilCreation.jsx';
 import MessagesEtNotifications from '../features/messages/pages/MessagesEtNotifications.jsx';
 import SuiviCandidatures from '../features/applications/pages/SuiviCandidatures.jsx';
 import OrganisationApplications from '../features/applications/pages/OrganisationApplications.jsx';
@@ -13,7 +13,7 @@ import OrganisationDashboard from '../features/dashboard/pages/OrganisationDashb
 import DeveloperDashboard from '../features/dashboard/pages/DeveloperDashboard.jsx';
 import OffresOrganisation from '../features/offres/pages/OffresOrganisation.jsx';
 import DeveloperOffers from '../features/offres/pages/DeveloperOffers.jsx';
-import DeveloppeursDisponibles from '../pages/organisation/DeveloppeursDisponibles.jsx';
+import DeveloppeursDisponibles from '../features/developers/pages/DeveloppeursDisponibles.jsx';
 import OrganisationRoute from '../features/auth/components/OrganisationRoute.jsx';
 import DeveloperRoute from '../features/auth/components/DeveloperRoute.jsx';
 
@@ -47,9 +47,12 @@ export default function AppRoutes() {
         path="/developpeur/offres"
         element={<DeveloperRoute><DeveloperOffers /></DeveloperRoute>}
       />
-      {/* ST-27 à ST-34 : routes de connexion et d’inscription de l’organisation. */}
       <Route path="/organisation/connexion" element={<LoginOrganisation />} />
       <Route path="/organisation/inscription" element={<SignupOrganisation />} />
+      <Route
+        path="/organisation/candidatures"
+        element={<OrganisationRoute><OrganisationApplications /></OrganisationRoute>}
+      />
       <Route
         path="/organisation/offres"
         element={
@@ -59,26 +62,18 @@ export default function AppRoutes() {
         }
       />
       <Route
-        path="/organisation/developpeurs"
-        element={
-          <OrganisationRoute>
-            <DeveloppeursDisponibles />
-          </OrganisationRoute>
-        }
-      />
-      <Route
-        path="/organisation/candidatures"
-        element={
-          <OrganisationRoute>
-            <OrganisationApplications />
-          </OrganisationRoute>
-        }
-      />
-      <Route
         path="/organisation/dashboard"
         element={
           <OrganisationRoute>
             <OrganisationDashboard />
+          </OrganisationRoute>
+        }
+      />
+      <Route
+        path="/organisation/developpeurs"
+        element={
+          <OrganisationRoute>
+            <DeveloppeursDisponibles />
           </OrganisationRoute>
         }
       />
