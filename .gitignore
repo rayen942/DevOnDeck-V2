@@ -9,6 +9,9 @@ backend/target/
 backend/.env
 backend/.env.*
 !backend/.env.example
+setup.ps1
+start.ps1
+COMMANDES.md
 
 # Clés de compte de service Firebase (ne jamais commiter)
 *firebase-adminsdk*.json
