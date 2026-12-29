@@ -517,7 +517,52 @@ void main() {
       expect(find.text('Comment ça marche'), findsOneWidget);
       expect(find.byKey(const Key('welcome-dev')), findsOneWidget);
       expect(find.byKey(const Key('welcome-org')), findsOneWidget);
+      expect(find.byKey(const Key('welcome-signup')), findsOneWidget);
       expect(find.byKey(const Key('welcome-login')), findsOneWidget);
+    });
+
+    testWidgets('l’inscription bascule entre développeur et organisation',
+        (tester) async {
+      final deps =
+          buildDeps((request) async => throw StateError('aucun appel attendu'));
+      await pumpApp(tester, deps);
+      await openDeveloperSignup(tester);
+
+      expect(find.text('S’inscrire en tant que'), findsOneWidget);
+      expect(find.byKey(const Key('signup-role-developer')), findsOneWidget);
+      expect(find.byKey(const Key('signup-role-organisation')), findsOneWidget);
+      expect(find.byKey(const Key('signup-dev-prenom')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('signup-role-organisation')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('signup-org-raison')), findsOneWidget);
+      expect(find.byKey(const Key('signup-dev-prenom')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('signup-role-developer')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('signup-dev-prenom')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('le bouton S’inscrire de l’en-tête ouvre l’inscription',
+        (tester) async {
+      final deps =
+          buildDeps((request) async => throw StateError('aucun appel attendu'));
+      await pumpApp(tester, deps, surfaceSize: const Size(320, 720));
+
+      final signupButton = tester.widget<FilledButton>(
+        find.byKey(const Key('welcome-signup')),
+      );
+      expect(signupButton.child, isA<Text>());
+      expect((signupButton.child as Text).data, 'S’inscrire');
+
+      await tester.tap(find.byKey(const Key('welcome-signup')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('signup-dev-prenom')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets(

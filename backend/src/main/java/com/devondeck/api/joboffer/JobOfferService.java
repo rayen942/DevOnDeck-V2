@@ -48,7 +48,7 @@ public class JobOfferService {
     public List<DeveloperJobOfferResponse> listForDevelopers() {
         List<JobOffer> allOffers = offers.findAllByOrderByCreatedAtDescIdDesc();
         List<Long> organisationIds = allOffers.stream()
-                .map(JobOffer::getOrganisationId)
+                .map(offer -> offer.getOrganisationId())
                 .distinct()
                 .toList();
         Map<Long, String> organisationNames = new HashMap<>();

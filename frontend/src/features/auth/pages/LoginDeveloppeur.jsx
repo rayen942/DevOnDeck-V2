@@ -5,7 +5,7 @@ import AuthLayout from '../../../shared/components/layout/AuthLayout.jsx';
 import Input from '../../../shared/components/ui/Input.jsx';
 import PasswordInput from '../../../shared/components/ui/PasswordInput.jsx';
 import Button from '../../../shared/components/ui/Button.jsx';
-import LoginRoleSelector from '../components/LoginRoleSelector.jsx';
+import AuthRoleSelector from '../components/AuthRoleSelector.jsx';
 import { loginDeveloppeur, persistAuthSession } from '../api/authService.js';
 import { isEmail } from '../../../shared/utils/validators.js';
 
@@ -56,16 +56,16 @@ export default function LoginDeveloppeur() {
           </p>
           <div className="mt-6">
             <Link
-              to="/developpeur/profil"
+              to="/developpeur/dashboard"
               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-6 py-3 text-base font-semibold text-white transition hover:bg-brand-dark"
             >
-              Accéder à mon profil
+              Accéder au tableau de bord
             </Link>
           </div>
         </div>
       ) : (
         <>
-          <LoginRoleSelector role="DEVELOPPEUR" />
+          <AuthRoleSelector role="DEVELOPPEUR" />
           <h1 className="text-3xl font-extrabold tracking-tight">Content de vous revoir</h1>
           <p className="mt-2 text-muted">Connectez-vous à votre espace développeur.</p>
 

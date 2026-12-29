@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../auth/auth_models.dart';
 import '../core/validators.dart';
 import '../theme.dart';
 import 'brand_widgets.dart';
@@ -100,6 +101,133 @@ class AuthScaffold extends StatelessWidget {
                   child: BackButton(),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AuthRoleSelector extends StatelessWidget {
+  const AuthRoleSelector({
+    super.key,
+    required this.role,
+    required this.enabled,
+    required this.onChanged,
+    this.isSignup = false,
+  });
+
+  final UserRole role;
+  final bool enabled;
+  final ValueChanged<UserRole> onChanged;
+  final bool isSignup;
+
+  @override
+  Widget build(BuildContext context) {
+    final isOrganisation = role == UserRole.organisation;
+    final prefix = isSignup ? 'signup' : 'login';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          isSignup ? 'S’inscrire en tant que' : 'Se connecter en tant que',
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: inkColor,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: canvasColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: lineColor),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _AuthRoleTab(
+                  key: Key('$prefix-role-developer'),
+                  label: 'Développeur',
+                  selected: !isOrganisation,
+                  enabled: enabled,
+                  onTap: () => onChanged(UserRole.developpeur),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: _AuthRoleTab(
+                  key: Key('$prefix-role-organisation'),
+                  label: 'Organisation',
+                  selected: isOrganisation,
+                  enabled: enabled,
+                  onTap: () => onChanged(UserRole.organisation),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AuthRoleTab extends StatelessWidget {
+  const _AuthRoleTab({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: selected
+              ? const [
+                  BoxShadow(
+                    color: Color(0x0D000000),
+                    blurRadius: 2,
+                    offset: Offset(0, 1),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          child: InkWell(
+            onTap: enabled ? onTap : null,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? brandColor : mutedColor,
+                ),
+              ),
+            ),
           ),
         ),
       ),

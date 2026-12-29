@@ -122,6 +122,8 @@ flutter run
 
 `flutter devices` permet de vérifier les appareils disponibles. L'émulateur Android utilise `http://10.0.2.2:8080` pour accéder à l'API du backend.
 
+Dans Chrome, l'application utilise automatiquement `http://localhost:8080`. Le script `.\start.ps1 -Target Mobile` choisit l'adresse selon la plateforme Flutter et transmet le port sélectionné avec `-ApiPort` (8080 par défaut).
+
 Pour lancer Flutter sur un appareil précis :
 
 ```powershell

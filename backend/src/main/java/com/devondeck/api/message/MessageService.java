@@ -55,7 +55,10 @@ public class MessageService {
         List<Message> receivedMessages =
                 messages.findByRecipientDeveloperIdOrderBySentAtDescIdDesc(developerId);
         Map<Long, String> organisationNames = organisations.findAllById(
-                        receivedMessages.stream().map(Message::getSenderOrganisationId).distinct().toList()
+                        receivedMessages.stream()
+                                .map(message -> message.getSenderOrganisationId())
+                                .distinct()
+                                .toList()
                 ).stream()
                 .collect(Collectors.toMap(
                         organisation -> organisation.getId(),

@@ -5,6 +5,7 @@ import '../core/api_client.dart';
 import '../core/validators.dart';
 import '../data/options.dart';
 import '../auth/auth_models.dart';
+import '../auth/auth_routes.dart';
 import '../widgets/form_widgets.dart';
 import 'login_screen.dart';
 
@@ -15,7 +16,8 @@ class SignupOrganisationScreen extends StatefulWidget {
   final AppDependencies deps;
 
   @override
-  State<SignupOrganisationScreen> createState() => _SignupOrganisationScreenState();
+  State<SignupOrganisationScreen> createState() =>
+      _SignupOrganisationScreenState();
 }
 
 class _SignupOrganisationScreenState extends State<SignupOrganisationScreen> {
@@ -36,9 +38,15 @@ class _SignupOrganisationScreenState extends State<SignupOrganisationScreen> {
   void _openLogin() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (_) => LoginScreen(deps: widget.deps, initialRole: UserRole.organisation),
+        builder: (_) =>
+            LoginScreen(deps: widget.deps, initialRole: UserRole.organisation),
       ),
     );
+  }
+
+  void _selectSignupRole(UserRole role) {
+    if (_loading || role == UserRole.organisation) return;
+    Navigator.of(context).pushReplacementNamed(AuthRoutes.signupDeveloper);
   }
 
   @override
@@ -90,7 +98,9 @@ class _SignupOrganisationScreenState extends State<SignupOrganisationScreen> {
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Impossible de créer le compte organisation.');
+      if (mounted) {
+        setState(() => _error = 'Impossible de créer le compte organisation.');
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -116,6 +126,12 @@ class _SignupOrganisationScreenState extends State<SignupOrganisationScreen> {
 
     return AuthScaffold(
       pushed: true,
+      header: AuthRoleSelector(
+        role: UserRole.organisation,
+        enabled: !_loading,
+        isSignup: true,
+        onChanged: _selectSignupRole,
+      ),
       icon: Icons.business,
       title: 'Créez votre espace organisation',
       subtitle: 'Renseignez les informations essentielles.',
@@ -139,7 +155,8 @@ class _SignupOrganisationScreenState extends State<SignupOrganisationScreen> {
                 value,
                 requiredMessage: 'La raison sociale est obligatoire.',
                 max: 200,
-                tooLong: 'La raison sociale ne peut pas dépasser 200 caractères.',
+                tooLong:
+                    'La raison sociale ne peut pas dépasser 200 caractères.',
               ),
             ),
             const SizedBox(height: 20),
@@ -149,7 +166,8 @@ class _SignupOrganisationScreenState extends State<SignupOrganisationScreen> {
               icon: Icons.category_outlined,
               hint: 'Choisir un secteur',
               items: organisationSectors,
-              validator: (value) => Validators.notEmpty(value, 'Le secteur d’activité est obligatoire.'),
+              validator: (value) => Validators.notEmpty(
+                  value, 'Le secteur d’activité est obligatoire.'),
               onChanged: (value) => _secteur = value,
             ),
             const SizedBox(height: 20),
@@ -197,7 +215,8 @@ class _SignupOrganisationScreenState extends State<SignupOrganisationScreen> {
               key: const Key('signup-org-confirmation'),
               controller: _confirmation,
               label: 'Confirmer le mot de passe',
-              validator: (value) => Validators.passwordConfirmation(value, _password.text),
+              validator: (value) =>
+                  Validators.passwordConfirmation(value, _password.text),
               textInputAction: TextInputAction.done,
             ),
             const SizedBox(height: 12),

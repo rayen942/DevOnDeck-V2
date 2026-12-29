@@ -20,24 +20,65 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compactHeader = MediaQuery.sizeOf(context).width < 380;
     return Scaffold(
       backgroundColor: canvasColor,
       appBar: AppBar(
         titleSpacing: 16,
-        title: const BrandLogo(size: 32),
+        title: compactHeader
+            ? Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: brandColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  'D',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              )
+            : const BrandLogo(size: 32),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: OutlinedButton(
-              key: const Key('welcome-login'),
-              onPressed: () => _open(context, LoginScreen(deps: deps)),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 40),
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                textStyle:
-                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 245),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton(
+                    key: const Key('welcome-signup'),
+                    onPressed: () =>
+                        _open(context, SignupDeveloperScreen(deps: deps)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      textStyle: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    child: const Text('S’inscrire'),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton(
+                    key: const Key('welcome-login'),
+                    onPressed: () => _open(context, LoginScreen(deps: deps)),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      textStyle: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    child: const Text('Se connecter'),
+                  ),
+                ],
               ),
-              child: const Text('Se connecter'),
             ),
           ),
         ],

@@ -4,7 +4,6 @@ import '../app_dependencies.dart';
 import '../auth/auth_models.dart';
 import '../core/api_client.dart';
 import '../core/validators.dart';
-import '../theme.dart';
 import '../widgets/form_widgets.dart';
 import 'signup_developer_screen.dart';
 import 'signup_organisation_screen.dart';
@@ -66,8 +65,8 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() => _loading = true);
     try {
-      await widget.deps.auth.login(_role, _email.text, _password.text,
-          remember: _remember);
+      await widget.deps.auth
+          .login(_role, _email.text, _password.text, remember: _remember);
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
@@ -89,7 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       pushed: Navigator.of(context).canPop(),
-      header: _LoginRoleSelector(
+      header: AuthRoleSelector(
         role: _role,
         enabled: !_loading,
         onChanged: _selectRole,
@@ -172,131 +171,6 @@ class _LoginScreenState extends State<LoginScreen> {
               onPressed: _loading ? null : _openSignup,
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Sélecteur de rôle en haut du formulaire de connexion, fidèle au web
-/// (`LoginRoleSelector.jsx`).
-class _LoginRoleSelector extends StatelessWidget {
-  const _LoginRoleSelector({
-    required this.role,
-    required this.enabled,
-    required this.onChanged,
-  });
-
-  final UserRole role;
-  final bool enabled;
-  final ValueChanged<UserRole> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final isOrganisation = role == UserRole.organisation;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text(
-          'Se connecter en tant que',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: inkColor,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: canvasColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: lineColor),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: _RoleTab(
-                  key: const Key('login-role-developer'),
-                  label: 'Développeur',
-                  selected: !isOrganisation,
-                  enabled: enabled,
-                  onTap: () => onChanged(UserRole.developpeur),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: _RoleTab(
-                  key: const Key('login-role-organisation'),
-                  label: 'Organisation',
-                  selected: isOrganisation,
-                  enabled: enabled,
-                  onTap: () => onChanged(UserRole.organisation),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _RoleTab extends StatelessWidget {
-  const _RoleTab({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      enabled: enabled,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: selected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: selected
-              ? const [
-                  BoxShadow(
-                    color: Color(0x0D000000),
-                    blurRadius: 2,
-                    offset: Offset(0, 1),
-                  ),
-                ]
-              : null,
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          child: InkWell(
-            onTap: enabled ? onTap : null,
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? brandColor : mutedColor,
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );

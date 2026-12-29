@@ -27,7 +27,7 @@ public class ProfileLanguageService {
         profileService.findEntityById(profileId);
         return languageRepository.findByProfileId(profileId)
                 .stream()
-                .map(ProfileLanguage::getLanguage)
+                .map(language -> language.getLanguage())
                 .collect(Collectors.toList());
     }
 
@@ -68,6 +68,6 @@ public class ProfileLanguageService {
                 .collect(Collectors.toList());
         languageRepository.saveAll(entities);
 
-        return languages.stream().map(String::trim).collect(Collectors.toList());
+        return languages.stream().map(language -> language.trim()).collect(Collectors.toList());
     }
 }

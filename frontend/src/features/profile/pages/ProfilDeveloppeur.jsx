@@ -498,12 +498,6 @@ export default function ProfilDeveloppeur() {
                     />
                   </div>
                 </div>
-                <a
-                  href={`#skill-name-${profile.id}`}
-                  className={buttonClasses('primary', 'mt-5 w-full')}
-                >
-                  Ajouter des compétences
-                </a>
               </Card>
             </aside>
 

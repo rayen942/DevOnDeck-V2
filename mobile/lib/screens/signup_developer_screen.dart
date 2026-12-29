@@ -5,6 +5,7 @@ import '../core/api_client.dart';
 import '../core/validators.dart';
 import '../data/options.dart';
 import '../auth/auth_models.dart';
+import '../auth/auth_routes.dart';
 import '../widgets/form_widgets.dart';
 import 'login_screen.dart';
 
@@ -40,6 +41,11 @@ class _SignupDeveloperScreenState extends State<SignupDeveloperScreen> {
             LoginScreen(deps: widget.deps, initialRole: UserRole.developpeur),
       ),
     );
+  }
+
+  void _selectSignupRole(UserRole role) {
+    if (_loading || role == UserRole.developpeur) return;
+    Navigator.of(context).pushReplacementNamed(AuthRoutes.signupOrganisation);
   }
 
   @override
@@ -144,6 +150,12 @@ class _SignupDeveloperScreenState extends State<SignupDeveloperScreen> {
 
     return AuthScaffold(
       pushed: true,
+      header: AuthRoleSelector(
+        role: UserRole.developpeur,
+        enabled: !_loading,
+        isSignup: true,
+        onChanged: _selectSignupRole,
+      ),
       title: 'Créez votre profil développeur',
       subtitle: 'Gratuit, en quelques minutes.',
       child: Form(

@@ -27,7 +27,7 @@ public class DeviceService {
     @Transactional(readOnly = true)
     public List<String> listTokensForUser(Long userId, String role) {
         return devices.findByUserIdAndRole(userId, role).stream()
-                .map(Device::getToken)
+                .map(device -> device.getToken())
                 .toList();
     }
 }

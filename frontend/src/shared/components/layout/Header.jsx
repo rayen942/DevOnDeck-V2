@@ -175,12 +175,14 @@ export default function Header() {
               >
                 Offres d’emploi
               </Link>
-              <Link
-                to="/developpeur/profil"
-                className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
-              >
-                Mon Profil
-              </Link>
+              {pathname !== '/' && (
+                <Link
+                  to="/developpeur/profil"
+                  className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
+                >
+                  Mon Profil
+                </Link>
+              )}
               <Link
                 to="/developpeur/candidatures"
                 className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
@@ -209,12 +211,6 @@ export default function Header() {
           )}
           {!session && (
             <>
-              <Link
-                to="/developpeur/profil"
-                className="px-3 py-2 text-sm font-semibold text-brand hover:text-brand-dark"
-              >
-                Mon Profil
-              </Link>
               <Link
                 to="/developpeur/connexion"
                 className={buttonClasses('outline', '!px-5 !py-2 !text-sm')}
@@ -318,13 +314,15 @@ export default function Header() {
                 >
                   Parcourir les offres
                 </Link>
-                <Link
-                  to="/developpeur/profil"
-                  onClick={() => setOpen(false)}
-                  className={buttonClasses('outline', '!text-brand')}
-                >
-                  Mon Profil Développeur
-                </Link>
+                {pathname !== '/' && (
+                  <Link
+                    to="/developpeur/profil"
+                    onClick={() => setOpen(false)}
+                    className={buttonClasses('outline', '!text-brand')}
+                  >
+                    Mon Profil Développeur
+                  </Link>
+                )}
                 <Link
                   to="/developpeur/candidatures"
                   onClick={() => setOpen(false)}
@@ -358,13 +356,6 @@ export default function Header() {
             )}
             {!session && (
               <>
-                <Link
-                  to="/developpeur/profil"
-                  onClick={() => setOpen(false)}
-                  className={buttonClasses('outline', '!text-brand')}
-                >
-                  Mon Profil Développeur
-                </Link>
                 <Link
                   to="/developpeur/connexion"
                   onClick={() => setOpen(false)}

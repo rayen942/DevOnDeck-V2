@@ -7,6 +7,7 @@ import PasswordInput from '../../../shared/components/ui/PasswordInput.jsx';
 import Select from '../../../shared/components/ui/Select.jsx';
 import Button, { buttonClasses } from '../../../shared/components/ui/Button.jsx';
 import { TUNISIAN_CITIES } from '../../../shared/data/organisationOptions.js';
+import AuthRoleSelector from '../components/AuthRoleSelector.jsx';
 import {
   loginDeveloppeur,
   persistAuthSession,
@@ -108,7 +109,7 @@ export default function SignupDeveloppeur() {
           profileId = profile.id;
         }
         setCurrentProfileId(profileId);
-        navigate('/developpeur/profil', { replace: true });
+        navigate('/developpeur/dashboard', { replace: true });
       } catch (error) {
         setAutoLoginError(error.message);
         setAccountCreated(true);
@@ -136,14 +137,15 @@ export default function SignupDeveloppeur() {
           </p>
           <p role="alert" className="mt-2 text-sm text-red-600">{autoLoginError}</p>
           <Link
-            to={sessionReady ? '/developpeur/profil' : '/developpeur/connexion'}
+            to={sessionReady ? '/developpeur/dashboard' : '/developpeur/connexion'}
             className={buttonClasses('primary', 'mt-6 w-full')}
           >
-            {sessionReady ? 'Accéder à mon profil' : 'Se connecter'}
+            {sessionReady ? 'Accéder au tableau de bord' : 'Se connecter'}
           </Link>
         </div>
       ) : (
         <>
+          <AuthRoleSelector role="DEVELOPPEUR" mode="signup" />
           <h1 className="text-3xl font-extrabold tracking-tight">Créez votre profil développeur</h1>
           <p className="mt-2 text-muted">Gratuit, en quelques minutes.</p>
 

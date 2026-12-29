@@ -6,6 +6,7 @@ import Input from '../../../shared/components/ui/Input.jsx';
 import Select from '../../../shared/components/ui/Select.jsx';
 import PasswordInput from '../../../shared/components/ui/PasswordInput.jsx';
 import Button, { buttonClasses } from '../../../shared/components/ui/Button.jsx';
+import AuthRoleSelector from '../components/AuthRoleSelector.jsx';
 import {
   loginOrganisation,
   persistAuthSession,
@@ -104,6 +105,7 @@ export default function SignupOrganisation() {
         </div>
       ) : (
         <>
+          <AuthRoleSelector role="ORGANISATION" mode="signup" />
           <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-soft text-brand">
             <Building2 className="h-6 w-6" aria-hidden="true" />
           </div>

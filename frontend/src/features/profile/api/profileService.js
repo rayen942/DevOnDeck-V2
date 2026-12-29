@@ -38,8 +38,9 @@ export function setCurrentProfileId(id) {
   }
 }
 
-export function getProfile(id) {
+export function getProfile(id, { signal } = {}) {
   return apiRequest(`/api/profiles/${id}`, {
+    signal,
     fallbackMessage: 'Impossible de récupérer le profil.',
   });
 }
@@ -66,9 +67,14 @@ export function createProfile({
   });
 }
 
-export function updateProfile(id, { title, city, githubUrl, linkedinUrl, experienceYears }) {
+export function updateProfile(
+  id,
+  { title, city, githubUrl, linkedinUrl, experienceYears },
+  { signal } = {},
+) {
   return apiRequest(`/api/profiles/${id}`, {
     method: 'PUT',
+    signal,
     body: {
       title,
       city: city || null,
@@ -80,25 +86,28 @@ export function updateProfile(id, { title, city, githubUrl, linkedinUrl, experie
   });
 }
 
-export function getDeveloperAccount() {
+export function getDeveloperAccount({ signal } = {}) {
   return apiRequest('/api/developers/me', {
+    signal,
     fallbackMessage: 'Impossible de récupérer vos informations personnelles.',
   });
 }
 
-export function updateDeveloperAccount({ prenom, nom }) {
+export function updateDeveloperAccount({ prenom, nom }, { signal } = {}) {
   return apiRequest('/api/developers/me', {
     method: 'PUT',
+    signal,
     body: { prenom, nom },
     fallbackMessage: 'Impossible de mettre à jour vos informations personnelles.',
   });
 }
 
-export async function uploadProfileCv(profileId, file) {
+export function uploadProfileCv(profileId, file, { signal } = {}) {
   return apiRequest(
     `/api/profiles/${profileId}/cv?fileName=${encodeURIComponent(file.name)}`,
     {
       method: 'PUT',
+      signal,
       contentType: 'application/pdf',
       body: file,
       fallbackMessage: 'Impossible de téléverser le CV.',
@@ -106,9 +115,9 @@ export async function uploadProfileCv(profileId, file) {
   );
 }
 
-export async function downloadProfileCv(profileId) {
+export async function downloadProfileCv(profileId, { signal } = {}) {
   const response = await apiRequest(`/api/profiles/${profileId}/cv`, {
-    method: 'GET',
+    signal,
     rawResponse: true,
     fallbackMessage: 'Impossible de télécharger le CV.',
   });
@@ -126,9 +135,10 @@ export async function downloadProfileCv(profileId) {
   return { blob: await response.blob(), fileName };
 }
 
-export async function deleteProfileCv(profileId) {
-  await apiRequest(`/api/profiles/${profileId}/cv`, {
+export function deleteProfileCv(profileId, { signal } = {}) {
+  return apiRequest(`/api/profiles/${profileId}/cv`, {
     method: 'DELETE',
+    signal,
     fallbackMessage: 'Impossible de supprimer le CV.',
   });
 }

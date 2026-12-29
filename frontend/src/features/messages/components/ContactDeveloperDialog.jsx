@@ -1,15 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 import { X } from 'lucide-react';
 import Button from '../../../shared/components/ui/Button.jsx';
 import { sendMessage } from '../api/messageService.js';
+import {
+  contactDeveloperDialogReducer,
+  createContactMessagePayload,
+  createInitialContactDeveloperDialogState,
+} from './contactDeveloperDialogState.js';
 
 const MAX_MESSAGE_LENGTH = 5000;
 
 export default function ContactDeveloperDialog({ developer, onClose }) {
-  const [content, setContent] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [state, dispatch] = useReducer(
+    contactDeveloperDialogReducer,
+    undefined,
+    createInitialContactDeveloperDialogState,
+  );
+  const { content, loading, error, success } = state;
+
+  useEffect(() => {
+    dispatch({ type: 'candidateChanged', developerId: developer?.developerId });
+  }, [developer?.developerId]);
 
   useEffect(() => {
     if (!developer) return undefined;
@@ -27,19 +38,17 @@ export default function ContactDeveloperDialog({ developer, onClose }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setError('');
-    setSuccess('');
-    setLoading(true);
+    dispatch({ type: 'sending' });
     try {
-      await sendMessage({
-        recipientDeveloperId: developer.developerId,
-        content: content.trim(),
-      });
-      setSuccess('Votre message a bien été envoyé au candidat.');
+      await sendMessage(
+        createContactMessagePayload(developer.developerId, content),
+      );
+      dispatch({ type: 'sent' });
     } catch (sendError) {
-      setError(sendError.message || 'Votre message n’a pas pu être envoyé.');
-    } finally {
-      setLoading(false);
+      dispatch({
+        type: 'failed',
+        error: sendError.message || 'Votre message n’a pas pu être envoyé.',
+      });
     }
   }
 
@@ -85,7 +94,10 @@ export default function ContactDeveloperDialog({ developer, onClose }) {
               id="candidate-message"
               name="content"
               value={content}
-              onChange={(event) => setContent(event.target.value)}
+              onChange={(event) => dispatch({
+                type: 'contentChanged',
+                content: event.target.value,
+              })}
               rows={6}
               maxLength={MAX_MESSAGE_LENGTH}
               required

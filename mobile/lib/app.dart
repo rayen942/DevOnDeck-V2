@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'app_dependencies.dart';
 import 'auth/auth_controller.dart';
 import 'auth/auth_models.dart';
+import 'auth/auth_routes.dart';
 import 'screens/home_screens.dart';
+import 'screens/signup_developer_screen.dart';
+import 'screens/signup_organisation_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme.dart';
 
@@ -72,7 +75,8 @@ class _DevOnDeckAppState extends State<DevOnDeckApp> {
             deps: widget.deps,
           );
         }
-        return DeveloperHomeScreen(key: const ValueKey('developer-home'), deps: widget.deps);
+        return DeveloperHomeScreen(
+            key: const ValueKey('developer-home'), deps: widget.deps);
     }
   }
 
@@ -83,6 +87,12 @@ class _DevOnDeckAppState extends State<DevOnDeckApp> {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       navigatorKey: _navigatorKey,
+      routes: {
+        AuthRoutes.signupDeveloper: (_) =>
+            SignupDeveloperScreen(deps: widget.deps),
+        AuthRoutes.signupOrganisation: (_) =>
+            SignupOrganisationScreen(deps: widget.deps),
+      },
       scaffoldMessengerKey: widget.deps.pushService.messengerKey,
       home: ListenableBuilder(
         listenable: widget.deps.auth,

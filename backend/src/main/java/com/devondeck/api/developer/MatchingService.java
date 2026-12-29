@@ -3,11 +3,9 @@ package com.devondeck.api.developer;
 import com.devondeck.api.joboffer.JobOffer;
 import com.devondeck.api.joboffer.JobOfferRepository;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -117,9 +115,12 @@ public class MatchingService {
                             result.missingSkills()
                     );
                 })
-                .sorted(Comparator
-                        .comparingInt(DeveloperMatchResponse::matchPercent).reversed()
-                        .thenComparing(DeveloperMatchResponse::developerId))
+                .sorted((left, right) -> {
+                    int percentComparison = Integer.compare(right.matchPercent(), left.matchPercent());
+                    return percentComparison != 0
+                            ? percentComparison
+                            : Long.compare(left.developerId(), right.developerId());
+                })
                 .toList();
 
         int fromIndex = page * size;
@@ -162,15 +163,17 @@ public class MatchingService {
 
     private Map<Long, DeveloperNameProjection> loadNamesByUserId(List<DeveloperProfile> profiles) {
         List<Long> userIds = profiles.stream()
-                .map(DeveloperProfile::getUserId)
+                .map(profile -> profile.getUserId())
                 .distinct()
                 .toList();
         return developerRepository.findNamesByIds(userIds).stream()
-                .collect(Collectors.toMap(DeveloperNameProjection::id, Function.identity()));
+                .collect(Collectors.toMap(name -> name.id(), name -> name));
     }
 
     private Map<Long, List<String>> loadLanguagesByProfileId(List<DeveloperProfile> profiles) {
-        List<Long> profileIds = profiles.stream().map(DeveloperProfile::getId).toList();
+        List<Long> profileIds = profiles.stream()
+                .map(profile -> profile.getId())
+                .toList();
         Map<Long, List<String>> result = new LinkedHashMap<>();
         for (ProfileLanguageItem item : profileLanguageRepository.findLanguagesByProfileIds(profileIds)) {
             result.computeIfAbsent(item.profileId(), ignored -> new ArrayList<>()).add(item.language());
@@ -179,7 +182,9 @@ public class MatchingService {
     }
 
     private Map<Long, List<String>> loadSkillsByProfileId(List<DeveloperProfile> profiles) {
-        List<Long> profileIds = profiles.stream().map(DeveloperProfile::getId).toList();
+        List<Long> profileIds = profiles.stream()
+                .map(profile -> profile.getId())
+                .toList();
         Map<Long, List<String>> result = new LinkedHashMap<>();
         for (ProfileSkillItem item : profileSkillRepository.findSkillNamesByProfileIds(profileIds)) {
             result.computeIfAbsent(item.profileId(), ignored -> new ArrayList<>()).add(item.name());

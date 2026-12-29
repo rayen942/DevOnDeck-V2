@@ -87,12 +87,19 @@ export default function DeveloperDashboard() {
                 <p className="mt-3 text-xs text-muted">
                   Complétez vos informations, compétences et expériences pour améliorer votre profil.
                 </p>
+                <Link
+                  to="/developpeur/profil"
+                  className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand-dark"
+                >
+                  Consulter mon profil
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </Card>
 
               <Card className="p-6">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-semibold text-muted">Messages non lus</p>
+                    <p className="text-sm font-semibold text-muted">Messages reçus</p>
                     <p className="mt-2 text-4xl font-extrabold text-ink">{stats.unreadMessages}</p>
                   </div>
                   <Bell className="h-8 w-8 text-brand" aria-hidden="true" />
@@ -108,11 +115,14 @@ export default function DeveloperDashboard() {
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Card className="flex flex-col items-start gap-4 p-6">
                   <div>
-                    <h3 className="font-bold">Mettre à jour mon profil</h3>
-                    <p className="mt-1 text-sm text-muted">Ajoutez vos compétences, expériences et coordonnées.</p>
+                    <h3 className="font-bold">Mon profil</h3>
+                    <p className="mt-1 text-sm text-muted">
+                      Consultez et gérez vos informations, compétences et expériences.
+                    </p>
                   </div>
                   <Link to="/developpeur/profil" className={buttonClasses('primary')}>
-                    Modifier mon profil
+                    <UserRound className="h-4 w-4" aria-hidden="true" />
+                    Consulter mon profil
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </Card>

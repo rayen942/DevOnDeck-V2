@@ -4,12 +4,10 @@ import com.devondeck.api.joboffer.JobOffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -166,7 +164,7 @@ public class DeveloperService {
         List<DeveloperProfile> profiles = profilePage.getContent();
         Map<Long, DeveloperNameProjection> namesByUserId = loadNamesByUserId(profiles);
         Map<Long, List<String>> languagesByProfileId = loadLanguagesByProfileIds(
-                profiles.stream().map(DeveloperProfile::getId).toList()
+                profiles.stream().map(profile -> profile.getId()).toList()
         );
         Map<Long, Integer> matchPercents = offer != null
                 ? matchingService.computeMatchPercentsForProfiles(offer, profiles)
@@ -200,7 +198,7 @@ public class DeveloperService {
 
         Map<Long, DeveloperNameProjection> namesByUserId = loadNamesByUserId(allMatchingProfiles);
         Map<Long, List<String>> languagesByProfileId = loadLanguagesByProfileIds(
-                allMatchingProfiles.stream().map(DeveloperProfile::getId).toList()
+                allMatchingProfiles.stream().map(profile -> profile.getId()).toList()
         );
         Map<Long, Integer> matchPercents = matchingService.computeMatchPercentsForProfiles(offer, allMatchingProfiles);
 
@@ -211,11 +209,16 @@ public class DeveloperService {
                         languagesByProfileId.getOrDefault(profile.getId(), List.of()),
                         matchPercents.getOrDefault(profile.getId(), 0)
                 ))
-                .sorted(Comparator
-                        .comparingInt((AvailableDeveloperResponse item) ->
-                                item.matchPercent() != null ? item.matchPercent() : 0)
-                        .reversed()
-                        .thenComparing(AvailableDeveloperResponse::developerId))
+                .sorted((left, right) -> {
+                    Integer leftPercent = left.matchPercent();
+                    Integer rightPercent = right.matchPercent();
+                    int leftValue = leftPercent != null ? leftPercent : 0;
+                    int rightValue = rightPercent != null ? rightPercent : 0;
+                    int percentComparison = Integer.compare(rightValue, leftValue);
+                    return percentComparison != 0
+                            ? percentComparison
+                            : Long.compare(left.developerId(), right.developerId());
+                })
                 .toList();
 
         long totalElements = sortedAll.size();
@@ -261,11 +264,11 @@ public class DeveloperService {
 
     private Map<Long, DeveloperNameProjection> loadNamesByUserId(List<DeveloperProfile> profiles) {
         List<Long> userIds = profiles.stream()
-                .map(DeveloperProfile::getUserId)
+                .map(profile -> profile.getUserId())
                 .distinct()
                 .toList();
         return developerRepository.findNamesByIds(userIds).stream()
-                .collect(Collectors.toMap(DeveloperNameProjection::id, Function.identity()));
+                .collect(Collectors.toMap(name -> name.id(), name -> name));
     }
 
     private AvailableDeveloperResponse toAvailableDeveloperResponse(
@@ -298,7 +301,7 @@ public class DeveloperService {
         }
 
         List<Long> profileIds = projections.getContent().stream()
-                .map(AvailableDeveloperProjection::profileId)
+                .map(projection -> projection.profileId())
                 .toList();
 
         Map<Long, List<String>> languagesByProfileId = loadLanguagesByProfileIds(profileIds);
@@ -370,7 +373,7 @@ public class DeveloperService {
 
     private DeveloperAccountResponse toAccountResponse(Developer developer) {
         Long profileId = profileRepository.findByUserId(developer.getId())
-                .map(DeveloperProfile::getId)
+                .map(profile -> profile.getId())
                 .orElse(null);
         return DeveloperAccountResponse.from(developer, profileId);
     }

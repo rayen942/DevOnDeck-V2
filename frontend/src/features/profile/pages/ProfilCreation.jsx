@@ -75,9 +75,7 @@ export default function ProfilCreation() {
       {/* En-tête sobre */}
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex h-16 max-w-[1128px] items-center justify-between px-4 sm:px-6">
-          <Link to="/" aria-label="Accueil DevOnDeck">
-            <Logo />
-          </Link>
+          <Logo />
           <div className="flex items-center gap-2">
             <Link
               to="/developpeur/profil"

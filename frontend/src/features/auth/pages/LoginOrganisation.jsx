@@ -5,7 +5,7 @@ import AuthLayout from '../../../shared/components/layout/AuthLayout.jsx';
 import Input from '../../../shared/components/ui/Input.jsx';
 import PasswordInput from '../../../shared/components/ui/PasswordInput.jsx';
 import Button, { buttonClasses } from '../../../shared/components/ui/Button.jsx';
-import LoginRoleSelector from '../components/LoginRoleSelector.jsx';
+import AuthRoleSelector from '../components/AuthRoleSelector.jsx';
 import { loginOrganisation, persistAuthSession } from '../api/authService.js';
 import { isEmail } from '../../../shared/utils/validators.js';
 
@@ -61,7 +61,7 @@ export default function LoginOrganisation() {
         </div>
       ) : (
         <>
-          <LoginRoleSelector role="ORGANISATION" />
+          <AuthRoleSelector role="ORGANISATION" />
           <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-soft text-brand">
             <Building2 className="h-6 w-6" aria-hidden="true" />
           </div>
