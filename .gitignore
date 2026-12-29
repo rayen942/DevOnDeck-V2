@@ -13,6 +13,8 @@ COMMANDES.md
 setup.ps1
 start.ps1
 Documentation_DevOnDeck.docx
+MOBILE_WEB_PARITY_REPORT.md
+TESTS_EMULATEUR.md
 # Clés de compte de service Firebase (ne jamais commiter)
 *firebase-adminsdk*.json
 firebase-service-account*.json
